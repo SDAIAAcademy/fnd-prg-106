@@ -1,0 +1,177 @@
+{
+  "$schema": "https://sdaiaacademy.github.io/engine/schemas/course.schema.json",
+  "engine": "1",
+  "id": "fnd-prg-106",
+  "code": "FND-PRG-106",
+  "version": "2027.1.0",
+  "lang": "en",
+  "title": {
+    "en": "Code Reading and Debugging without Assistance",
+    "ar": "قراءة الرموز البرمجية وتصحيح أخطائها دون مساعدة"
+  },
+  "tagline": "REPLACE: one line under the title: what participants can do after the course",
+  "description": "Participants practise reading unfamiliar code and finding faults without help, the skills most at risk when practice is delegated to an assistant. Through predict-the-output drills, hand tracing, Parsons problems and seeded-bug hunts in a small data-processing codebase, they learn a repeatable method: reproduce, isolate, hypothesise, test, fix, and add a regression check.",
+  "track": "foundations",
+  "level": 100,
+  "audience": "Beginners. Graduates and career changers heading for analysis, data science, data engineering or AI engineering courses, and computing graduates whose degree did not require testing, version control or reproducible environments.",
+  "prerequisites": [
+    "FND-PRG-101 Python Programming for Data and AI",
+    "Runs terminal commands; Git commands are supplied"
+  ],
+  "site": {
+    "url": "https://sdaiaacademy.github.io/fnd-prg-106/",
+    "repo": "SDAIAAcademy/fnd-prg-106"
+  },
+  "outcomes": [
+    {
+      "id": "LO1",
+      "text": "Read unfamiliar code and state its output, including the effects of aliasing, scope and mutation, given printed programs of 20 to 60 lines",
+      "level": "Awareness",
+      "evidence": "a supervised drill with at least 80% correct"
+    },
+    {
+      "id": "LO2",
+      "text": "Explain what a traceback or failing assertion reveals about where and what a fault is, given ten error reports from a cleaning script",
+      "level": "Awareness",
+      "evidence": "the faulty line and cause named for seven of ten"
+    },
+    {
+      "id": "LO3",
+      "text": "Apply the reproduce, isolate, hypothesise, test and fix method to locate defects, keeping a log, given a codebase with seeded defects and no assistant",
+      "level": "Applied",
+      "evidence": "a log of hypotheses and tests, with a fix and regression check per defect"
+    },
+    {
+      "id": "LO4",
+      "text": "Use a step debugger, breakpoints and targeted logging to inspect program state, given a program that gives a wrong total on one input file",
+      "level": "Applied",
+      "evidence": "a recorded session showing the breakpoint that exposed the fault"
+    },
+    {
+      "id": "LO5",
+      "text": "Distinguish assistant use that keeps debugging skill, such as asking for explanations, from use that erodes it, given four assistant debugging transcripts",
+      "level": "Awareness",
+      "evidence": "each transcript classified with reasons, matching the reference on three of four"
+    }
+  ],
+  "case_study": {
+    "name": "REPLACE: the name of the fictional organisation every lab works on",
+    "summary": "REPLACE: two sentences on the case study and its synthetic data"
+  },
+  "format": "workshop",
+  "format_note": "Workshop: two days of drills and a supervised practical",
+  "hours": {
+    "instruction": 3,
+    "lab": 6,
+    "guided_self_study": 1,
+    "assessment": 2,
+    "capstone": 0
+  },
+  "unit": "day",
+  "days": [
+    {
+      "id": "day1",
+      "kind": "day",
+      "title": "REPLACE: the theme of this unit, in a few words",
+      "deck": "slides/day1.html",
+      "sessions": [
+        {
+          "title": "REPLACE: the title of Session 1",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": []
+        },
+        {
+          "title": "REPLACE: the title of Session 2",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": []
+        },
+        {
+          "title": "REPLACE: the title of Session 3",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": []
+        },
+        {
+          "title": "REPLACE: the title of Session 4",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": []
+        }
+      ]
+    },
+    {
+      "id": "day2",
+      "kind": "day",
+      "title": "REPLACE: the theme of this unit, in a few words",
+      "deck": "slides/day2.html",
+      "sessions": [
+        {
+          "title": "REPLACE: the title of Session 1",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": []
+        },
+        {
+          "title": "REPLACE: the title of Session 2",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": []
+        },
+        {
+          "title": "REPLACE: the title of Session 3",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": []
+        },
+        {
+          "title": "REPLACE: the title of Session 4",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": []
+        }
+      ]
+    }
+  ],
+  "labs": {
+    "kind": "pages",
+    "base": "labs/"
+  },
+  "tools": [
+    {
+      "slot": "Step debugger",
+      "examples": [
+        "pdb",
+        "the debugger in VS Code or Thonny"
+      ]
+    },
+    {
+      "slot": "Tracing and drill aids",
+      "examples": [
+        "Python Tutor",
+        "Runestone Academy exercises"
+      ]
+    },
+    {
+      "slot": "History bisection",
+      "examples": [
+        "git bisect",
+        "manual search over tagged versions"
+      ]
+    }
+  ],
+  "checks": {
+    "sessions_per_day": 4,
+    "session_lab": false,
+    "lab_minutes": null
+  }
+}

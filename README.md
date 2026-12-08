@@ -104,6 +104,9 @@ exercise examines over-reliance. All code and data are synthetic.
   Python 3.14.7 through uv 0.13.5 and Git 2.54. The timings it prints are of that machine only.
   The lab tool and the solutions were not run on macOS or Linux; they are Python, write LF line
   endings and set `core.autocrlf=false` in the practice repository.
+- The commands on every lab page were typed in order, as written, in a fresh workspace in Git
+  Bash on Windows; they ran and the folder changes held. They were not typed in PowerShell, where
+  `grep`, `ls` with several folders and `$?` differ (the pages give the alternatives).
 - The three generators in `labs/_tools/` were run again and gave byte-identical files; the ten
   error reports of lab 2.2 are real output of Python 3.12.14, the version the generator pins.
 - No lab calls a model. The tutor step of lab 2.4 was run with the scripted stand-in only; it was

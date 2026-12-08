@@ -15,6 +15,7 @@
     <pre class="code" data-file="terminal"><code class="language-bash">cd 1.3
 uv run python -m ghreport data/2026-10-14/GH-A.csv
 ls ghreport checks data/2026-10-14</code></pre>
+    <p>In PowerShell, list one folder at a time: <code>ls ghreport</code>, then <code>ls checks</code>.</p>
   </div>
 
   <div class="step">
@@ -42,7 +43,8 @@ grep -rn "LIMITS" ghreport            # where a name is defined and used</code><
 
   <div class="step">
     <h3>Check the lab <span class="min">4 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">cd .. &amp;&amp; uv run lab.py check 1.3</code></pre>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd ..
+uv run lab.py check 1.3</code></pre>
     <p>The check runs the report while recording which function calls which, and tests your call path against that record. It needs an answer on every <code>Answer:</code> line; it does not mark their content.</p>
   </div>
 

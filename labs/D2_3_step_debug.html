@@ -30,8 +30,10 @@ uv run python -m ghreport data/2026-10-14/GH-D.csv</code></pre>
 
   <div class="step">
     <h3>Record the session <span class="min">5 min</span></h3>
-    <p>Put the pdb commands that exposed the fault into <code>commands.txt</code>, one per line, then from the workspace folder:</p>
-    <pre class="code" data-file="terminal"><code class="language-bash">cd .. &amp;&amp; uv run lab.py record 2.3</code></pre>
+    <p>Put the pdb commands that exposed the fault into <code>commands.txt</code>, one per line, then, from <code>2.3</code>:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd ..
+uv run lab.py record 2.3
+cd 2.3</code></pre>
     <p>It replays your commands in pdb and writes <code>2.3/debug_session.txt</code>, the same on every system, with no paths of your machine in it.</p>
   </div>
 
@@ -42,7 +44,8 @@ uv run python -m ghreport data/2026-10-14/GH-D.csv</code></pre>
 
   <div class="step">
     <h3>Log, then check the lab <span class="min">5 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">uv run lab.py check 2.3</code></pre>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd ..
+uv run lab.py check 2.3</code></pre>
   </div>
 
   <div class="step stretch">

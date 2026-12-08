@@ -39,7 +39,8 @@ uv run python run_checks.py</code></pre>
     <h3>Run everything, finish the log, check <span class="min">6 min</span></h3>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run python run_checks.py
 uv run python -m ghreport data/2026-10-14
-cd .. &amp;&amp; uv run lab.py check 1.4</code></pre>
+cd ..
+uv run lab.py check 1.4</code></pre>
     <p>The check runs your regression checks against the code you started from (each must fail there) and against yours (each must pass), and compares the day's report with what the bug reports expect. It never shows the expected report.</p>
   </div>
 

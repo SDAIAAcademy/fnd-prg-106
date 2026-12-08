@@ -127,7 +127,7 @@
       "correct": [
         2
       ],
-      "explanation": "Line 30 is where the error surfaced; the cause is the empty list arriving, or the function not guarding against it.",
+      "explanation": "Line 30 is where the error surfaced; the cause is the empty list that reached it, so look where that house's rows were gathered.",
       "misconceptions": [
         "Expects the language to hide an empty input instead of reporting it",
         "Treats the line where the error surfaced as the line that made it",

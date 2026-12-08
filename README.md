@@ -104,9 +104,14 @@ exercise examines over-reliance. All code and data are synthetic.
   Python 3.14.7 through uv 0.13.5 and Git 2.54. The timings it prints are of that machine only.
   The lab tool and the solutions were not run on macOS or Linux; they are Python, write LF line
   endings and set `core.autocrlf=false` in the practice repository.
-- The commands on every lab page were typed in order, as written, in a fresh workspace in Git
-  Bash on Windows; they ran and the folder changes held. They were not typed in PowerShell, where
-  `grep`, `ls` with several folders and `$?` differ (the pages give the alternatives).
+- The commands in the terminal boxes of every lab page were run in order, as written, in a fresh
+  workspace in Git Bash on Windows, without any participant work in between: every folder change
+  held, and the commands that need participant work first (the faded blanks, the probe, the pdb
+  commands, the 2.4 log entry) stopped with the lab's own message. A second walk with that work
+  done (a finished probe, a pdb command file, a started 2.4 entry) ran `git bisect run`,
+  `record 2.3`, `next 2.4`, the tutor and `verify_t3.py` through. Nothing was walked in
+  PowerShell, where `grep`, `ls` with several folders and `$?` differ (the pages give the
+  alternatives).
 - The three generators in `labs/_tools/` were run again and gave byte-identical files; the ten
   error reports of lab 2.2 are real output of Python 3.12.14, the version the generator pins.
 - No lab calls a model. The tutor step of lab 2.4 was run with the scripted stand-in only; it was

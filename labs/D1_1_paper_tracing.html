@@ -19,7 +19,11 @@
   <div class="step">
     <h3>Check round 1, trace again, then run <span class="min">6 min</span></h3>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run lab.py check 1.1</code></pre>
-    <p>The check runs each program and tells you how many of your lines match and where the first difference is. It does not show the right output. Trace that line again on paper first; only then run the program (<code>cd 1.1/tracing</code>, <code>uv run python p1.py</code>) and say why the output is what it is.</p>
+    <p>The check runs each program and tells you how many of your lines match and where the first difference is. It does not show the right output. Trace that line again on paper first; only then run the program and say why the output is what it is:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd 1.1/tracing
+uv run python p1.py
+cd ../..</code></pre>
+    <p>The last line takes you back to the workspace folder, where every later check runs.</p>
   </div>
 
   <div class="step">

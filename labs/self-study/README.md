@@ -17,10 +17,10 @@ second between the two days. Both use the lab workspace (see `labs/README.md`).
 
 ## Between the days (30 minutes)
 
-1. **Reread the log (15 minutes).** Read the `DEBUG_LOG.md` of lab 1.4 that your trainer copied at
-   the end of the session. For each defect, write on paper the hypothesis you would test next and
-   the experiment that could prove it wrong. The marked log is the copy taken in the lab; what you
-   write at home is practice and is not marked.
+1. **Plan the next tests (15 minutes).** Recall your lab 1.4 log, or reread it if your workspace is
+   with you. For each defect, write on paper the hypothesis you would test next and the experiment
+   that could prove it wrong. Your trainer copied the log at the end of the session, and that copy
+   is the one marked: what you write between the days is practice and is not marked.
 2. **One more faded example (10 minutes).** In `1.2/faded.py`, write an example 4 yourself: the
    number of known readings above a threshold, with three lines left blank, and give it to a
    colleague on Day 2.

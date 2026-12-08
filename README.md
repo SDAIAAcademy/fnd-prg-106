@@ -111,9 +111,10 @@ exercise examines over-reliance. All code and data are synthetic.
   commands, the 2.4 log entry) stopped with the lab's own message. A second walk with that work
   done (a finished probe, a pdb command file, a started 2.4 entry) ran `git bisect run`,
   `record 2.3`, `next 2.4`, the tutor and `verify_t3.py` through. Nothing was walked in
-  PowerShell at first. The independent review then typed every page's commands in Windows
-  PowerShell 5.1 on solved lab folders: all ran, with the alternatives the pages give for `grep`
-  (`findstr`), `ls` with several folders (one folder at a time) and `$?` (`$LASTEXITCODE`).
+  PowerShell at first. The review then typed the pages' commands in Windows PowerShell 5.1 on
+  solved lab folders, using the PowerShell lines the pages give: `findstr` for `grep`, one folder
+  per `ls` (`ls` with three folders fails there, as lab 1.3 warns) and `$LASTEXITCODE` for `$?`.
+  Everything else ran as written, `git bisect run` included; pdb and the tutor were fed by a pipe.
 - The three generators in `labs/_tools/` were run again and gave byte-identical files; the ten
   error reports of lab 2.2 are real output of Python 3.12.14, the version the generator pins.
 - No lab calls a model. The tutor step of lab 2.4 was run with the scripted stand-in only; it was

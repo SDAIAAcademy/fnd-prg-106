@@ -74,7 +74,9 @@ and the marking guide are kept with the practical outside this repository. For a
 write the workspaces on the lab machines (`setup --to`), then leave the course folder itself off
 those machines: the workspace holds everything the labs need, and nothing from `labs/solutions/`.
 The workspace's `_kit/base` is still the corrected codebase from which the starting states are
-made, so a participant who compares it with a lab folder sees the fix: the labs rely on
+made, so a participant who compares it with a lab folder sees the fix. Likewise
+`_kit/files/2.4/files/` holds the lab 2.4 transcripts from the first day (`next 2.4` only copies
+them into `2.4/`), and transcript T4 walks through the fault of lab 2.3. The labs rely on
 supervision, as the practical does.
 
 The assessed debugging log is the `DEBUG_LOG.md` of labs 1.4, 2.1 and 2.3 as it stands at the end

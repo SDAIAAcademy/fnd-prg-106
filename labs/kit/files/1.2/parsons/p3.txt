@@ -1,0 +1,23 @@
+# Parsons 3: keep the first reading of each (logger, time) and drop repeats
+# rows is a list of dictionaries with the keys "logger" and "time". The order of kept rows is kept.
+# Put the lines you need in order, as letters, in p3.order. Two lines are distractors.
+A:         seen.add(key)
+B:     return kept
+C:         if key in seen:
+D:     seen = set()
+E: def first_of_each(rows):
+F:             continue
+G:     kept = []
+H:         key = (row["logger"], row["time"])
+I:         kept.append(row)
+J:     for row in rows:
+K:         if key not in seen:
+L:     kept = rows
+TESTS
+r1 = {"logger": "LG-A", "time": "06:00"}
+r2 = {"logger": "LG-A", "time": "06:15"}
+r3 = {"logger": "LG-B", "time": "06:00"}
+assert first_of_each([r1, r2, dict(r1), r3]) == [r1, r2, r3]
+assert first_of_each([]) == []
+data = [r1, dict(r1)]
+assert first_of_each(data) == [r1] and len(data) == 2

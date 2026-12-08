@@ -1,0 +1,160 @@
+[
+ {
+  "date": "2026-09-01T10:00:00+03:00",
+  "message": "Read a logger file and count its readings",
+  "files": {
+   "README.md": "# ghreport\n\nThe greenhouse grower's daily report from the loggers of houses GH-A to GH-F.\n\n    python -m ghreport data/2026-10-14/GH-A.csv\n",
+   "ghreport/__init__.py": "\"\"\"ghreport: the greenhouse grower's daily report, one per house, from logger files.\"\"\"\n\nVERSION = \"1.0\"\n",
+   "ghreport/load.py": "\"\"\"Read one logger file into a list of rows (dictionaries with numbers, not text).\"\"\"\nimport csv\n\nMEASURES = (\"temp_c\", \"rh_pct\", \"moisture_pct\")\n\n\ndef to_number(text):\n    text = text.strip()\n    if text == \"\":\n        return None\n    return float(text)\n\n\ndef read_rows(path):\n    rows = []\n    with open(path, newline=\"\", encoding=\"utf-8\") as f:\n        for record in csv.DictReader(f):\n            row = {\n                \"time\": record[\"time\"],\n                \"house\": record[\"house\"],\n                \"logger\": record[\"logger\"],\n            }\n            for name in MEASURES:\n                row[name] = to_number(record[name])\n            row[\"water_count\"] = int(record[\"water_count\"])\n            rows.append(row)\n    return rows\n",
+   "ghreport/__main__.py": "\"\"\"Command line: python -m ghreport FILE [...]\"\"\"\nimport sys\n\nfrom .load import read_rows\n\n\ndef main(argv=None):\n    args = sys.argv[1:] if argv is None else argv\n    for path in args:\n        rows = read_rows(path)\n        print(f\"House {rows[0]['house']}  {rows[0]['time'][:10]}  ({len(rows)} readings)\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n"
+  }
+ },
+ {
+  "date": "2026-09-03T11:00:00+03:00",
+  "message": "Add a summary with the mean temperature",
+  "files": {
+   "ghreport/summary.py": "\"\"\"One house's day in a few numbers.\"\"\"\n\n\ndef known(values):\n    return [v for v in values if v is not None]\n\n\ndef mean(values):\n    values = known(values)\n    if not values:\n        return None\n    return sum(values) / len(values)\n\n\ndef summarise(rows):\n    temps = [r[\"temp_c\"] for r in rows]\n    return {\n        \"house\": rows[0][\"house\"],\n        \"day\": rows[0][\"time\"][:10],\n        \"readings\": len(rows),\n        \"mean_temp_c\": mean(temps),\n    }\n",
+   "ghreport/report.py": "\"\"\"Format a summary as the text the growing manager reads.\"\"\"\n\n\ndef show(value, unit=\"\"):\n    if value is None:\n        return \"no data\"\n    if isinstance(value, float):\n        return f\"{value:.1f}{unit}\"\n    return f\"{value}{unit}\"\n\n\ndef format_report(summary):\n    lines = [\n        f\"House {summary['house']}  {summary['day']}  ({summary['readings']} readings)\",\n        f\"  mean temperature   {show(summary['mean_temp_c'], ' C')}\",\n    ]\n    return \"\\n\".join(lines)\n",
+   "ghreport/__main__.py": "\"\"\"Command line: python -m ghreport FILE [...]\"\"\"\nimport sys\n\nfrom .load import read_rows\nfrom .summary import summarise\nfrom .report import format_report\n\n\ndef main(argv=None):\n    args = sys.argv[1:] if argv is None else argv\n    for path in args:\n        rows = read_rows(path)\n        print(format_report(summarise(rows)))\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n"
+  }
+ },
+ {
+  "date": "2026-09-05T12:00:00+03:00",
+  "message": "Show the highest temperature and the lowest humidity",
+  "files": {
+   "ghreport/summary.py": "\"\"\"One house's day in a few numbers.\"\"\"\n\n\ndef known(values):\n    return [v for v in values if v is not None]\n\n\ndef mean(values):\n    values = known(values)\n    if not values:\n        return None\n    return sum(values) / len(values)\n\n\ndef summarise(rows):\n    temps = [r[\"temp_c\"] for r in rows]\n    humidity = known(r[\"rh_pct\"] for r in rows)\n    return {\n        \"house\": rows[0][\"house\"],\n        \"day\": rows[0][\"time\"][:10],\n        \"readings\": len(rows),\n        \"mean_temp_c\": mean(temps),\n        \"max_temp_c\": max(known(temps), default=None),\n        \"min_rh_pct\": min(humidity, default=None),\n    }\n",
+   "ghreport/report.py": "\"\"\"Format a summary as the text the growing manager reads.\"\"\"\n\n\ndef show(value, unit=\"\"):\n    if value is None:\n        return \"no data\"\n    if isinstance(value, float):\n        return f\"{value:.1f}{unit}\"\n    return f\"{value}{unit}\"\n\n\ndef format_report(summary):\n    lines = [\n        f\"House {summary['house']}  {summary['day']}  ({summary['readings']} readings)\",\n        f\"  mean temperature   {show(summary['mean_temp_c'], ' C')}\",\n        f\"  max temperature    {show(summary['max_temp_c'], ' C')}\",\n        f\"  min humidity       {show(summary['min_rh_pct'], ' %')}\",\n    ]\n    return \"\\n\".join(lines)\n"
+  }
+ },
+ {
+  "date": "2026-09-08T13:00:00+03:00",
+  "message": "Drop repeated readings",
+  "files": {
+   "ghreport/clean.py": "\"\"\"Drop repeated readings.\"\"\"\n\n\ndef clean_rows(rows):\n    \"\"\"Return (kept rows, notes). A repeated (logger, time) is dropped.\"\"\"\n    seen = set()\n    kept = []\n    notes = []\n    for row in rows:\n        key = (row[\"logger\"], row[\"time\"])\n        if key in seen:\n            notes.append(f\"{row['time']} repeated reading dropped\")\n            continue\n        seen.add(key)\n        kept.append(row)\n    return kept, notes\n",
+   "ghreport/__main__.py": "\"\"\"Command line: python -m ghreport FILE [...]\"\"\"\nimport sys\n\nfrom .load import read_rows\nfrom .clean import clean_rows\nfrom .summary import summarise\nfrom .report import format_report\n\n\ndef main(argv=None):\n    args = sys.argv[1:] if argv is None else argv\n    for path in args:\n        rows = read_rows(path)\n        rows, notes = clean_rows(rows)\n        print(format_report(summarise(rows)))\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n"
+  }
+ },
+ {
+  "date": "2026-09-10T14:00:00+03:00",
+  "message": "Blank out values outside the plausibility limits",
+  "files": {
+   "ghreport/clean.py": "\"\"\"Drop repeated readings and blank out values a sensor cannot have produced.\"\"\"\n\nLIMITS = {\n    \"temp_c\": (-5.0, 55.0),\n    \"rh_pct\": (0.0, 100.0),\n    \"moisture_pct\": (0.0, 100.0),\n}\n\n\ndef out_of_range(row):\n    \"\"\"The names of the measures in this row that fall outside LIMITS.\"\"\"\n    bad = []\n    for name, (low, high) in LIMITS.items():\n        value = row[name]\n        if value is not None and not low <= value <= high:\n            bad.append(name)\n    return bad\n\n\ndef flag(row, notes=None):\n    \"\"\"Add one note per out-of-range value of the row to notes, and return notes.\"\"\"\n    if notes is None:\n        notes = []\n    for name in out_of_range(row):\n        notes.append(f\"{row['time']} {name}={row[name]} out of range\")\n    return notes\n\n\ndef clean_rows(rows):\n    \"\"\"Return (kept rows, notes). A repeated (logger, time) is dropped; bad values become None.\"\"\"\n    seen = set()\n    kept = []\n    notes = []\n    for row in rows:\n        key = (row[\"logger\"], row[\"time\"])\n        if key in seen:\n            notes.append(f\"{row['time']} repeated reading dropped\")\n            continue\n        seen.add(key)\n        problems = flag(row)\n        if problems:\n            notes.extend(problems)\n            for name in out_of_range(row):\n                row[name] = None\n        kept.append(row)\n    return kept, notes\n"
+  },
+  "tag": "v1.0"
+ },
+ {
+  "date": "2026-09-14T15:00:00+03:00",
+  "message": "Add dry hours",
+  "files": {
+   "ghreport/summary.py": "\"\"\"One house's day in a few numbers.\"\"\"\n\nDRY_BELOW = 25.0\nREADINGS_PER_HOUR = 4\n\n\ndef known(values):\n    return [v for v in values if v is not None]\n\n\ndef mean(values):\n    values = known(values)\n    if not values:\n        return None\n    return sum(values) / len(values)\n\n\ndef summarise(rows):\n    temps = [r[\"temp_c\"] for r in rows]\n    humidity = known(r[\"rh_pct\"] for r in rows)\n    dry = [r for r in rows if r[\"moisture_pct\"] is not None and r[\"moisture_pct\"] < DRY_BELOW]\n    return {\n        \"house\": rows[0][\"house\"],\n        \"day\": rows[0][\"time\"][:10],\n        \"readings\": len(rows),\n        \"mean_temp_c\": mean(temps),\n        \"max_temp_c\": max(known(temps), default=None),\n        \"min_rh_pct\": min(humidity, default=None),\n        \"dry_hours\": len(dry) / READINGS_PER_HOUR,\n    }\n",
+   "ghreport/report.py": "\"\"\"Format a summary as the text the growing manager reads.\"\"\"\n\n\ndef show(value, unit=\"\"):\n    if value is None:\n        return \"no data\"\n    if isinstance(value, float):\n        return f\"{value:.1f}{unit}\"\n    return f\"{value}{unit}\"\n\n\ndef format_report(summary):\n    lines = [\n        f\"House {summary['house']}  {summary['day']}  ({summary['readings']} readings)\",\n        f\"  mean temperature   {show(summary['mean_temp_c'], ' C')}\",\n        f\"  max temperature    {show(summary['max_temp_c'], ' C')}\",\n        f\"  min humidity       {show(summary['min_rh_pct'], ' %')}\",\n        f\"  dry hours          {show(summary['dry_hours'], ' h')}\",\n    ]\n    return \"\\n\".join(lines)\n"
+  }
+ },
+ {
+  "date": "2026-09-16T10:00:00+03:00",
+  "message": "Explain the dry threshold and the reading interval",
+  "files": {
+   "ghreport/summary.py": "\"\"\"One house's day in a few numbers.\"\"\"\n\nDRY_BELOW = 25.0        # soil moisture in percent: the growing manager's threshold\nREADINGS_PER_HOUR = 4   # one reading every 15 minutes\n\n\ndef known(values):\n    return [v for v in values if v is not None]\n\n\ndef mean(values):\n    values = known(values)\n    if not values:\n        return None\n    return sum(values) / len(values)\n\n\ndef summarise(rows):\n    temps = [r[\"temp_c\"] for r in rows]\n    humidity = known(r[\"rh_pct\"] for r in rows)\n    dry = [r for r in rows if r[\"moisture_pct\"] is not None and r[\"moisture_pct\"] < DRY_BELOW]\n    return {\n        \"house\": rows[0][\"house\"],\n        \"day\": rows[0][\"time\"][:10],\n        \"readings\": len(rows),\n        \"mean_temp_c\": mean(temps),\n        \"max_temp_c\": max(known(temps), default=None),\n        \"min_rh_pct\": min(humidity, default=None),\n        \"dry_hours\": len(dry) / READINGS_PER_HOUR,\n    }\n"
+  }
+ },
+ {
+  "date": "2026-09-19T11:00:00+03:00",
+  "message": "Add irrigation water from the meter's counter",
+  "files": {
+   "ghreport/water.py": "\"\"\"Irrigation water from the meter's counter, which counts litres and wraps from 9999 to 0.\"\"\"\n\nCOUNTER_WRAP = 10000\n\n\ndef litres_used(rows):\n    \"\"\"Litres used over the rows: the sum of the counter's steps.\"\"\"\n    total = 0\n    previous = None\n    for row in rows:\n        count = row[\"water_count\"]\n        if previous is not None:\n            step = count - previous\n            if step < 0:\n                step += COUNTER_WRAP\n            total += step\n        previous = count\n    return total\n",
+   "ghreport/summary.py": "\"\"\"One house's day in a few numbers.\"\"\"\nfrom .water import litres_used\n\nDRY_BELOW = 25.0        # soil moisture in percent: the growing manager's threshold\nREADINGS_PER_HOUR = 4   # one reading every 15 minutes\n\n\ndef known(values):\n    return [v for v in values if v is not None]\n\n\ndef mean(values):\n    values = known(values)\n    if not values:\n        return None\n    return sum(values) / len(values)\n\n\ndef summarise(rows):\n    temps = [r[\"temp_c\"] for r in rows]\n    humidity = known(r[\"rh_pct\"] for r in rows)\n    dry = [r for r in rows if r[\"moisture_pct\"] is not None and r[\"moisture_pct\"] < DRY_BELOW]\n    return {\n        \"house\": rows[0][\"house\"],\n        \"day\": rows[0][\"time\"][:10],\n        \"readings\": len(rows),\n        \"mean_temp_c\": mean(temps),\n        \"max_temp_c\": max(known(temps), default=None),\n        \"min_rh_pct\": min(humidity, default=None),\n        \"dry_hours\": len(dry) / READINGS_PER_HOUR,\n        \"water_litres\": litres_used(rows),\n    }\n",
+   "ghreport/report.py": "\"\"\"Format a summary as the text the growing manager reads.\"\"\"\n\n\ndef show(value, unit=\"\"):\n    if value is None:\n        return \"no data\"\n    if isinstance(value, float):\n        return f\"{value:.1f}{unit}\"\n    return f\"{value}{unit}\"\n\n\ndef format_report(summary):\n    lines = [\n        f\"House {summary['house']}  {summary['day']}  ({summary['readings']} readings)\",\n        f\"  mean temperature   {show(summary['mean_temp_c'], ' C')}\",\n        f\"  max temperature    {show(summary['max_temp_c'], ' C')}\",\n        f\"  min humidity       {show(summary['min_rh_pct'], ' %')}\",\n        f\"  dry hours          {show(summary['dry_hours'], ' h')}\",\n        f\"  irrigation water   {show(summary['water_litres'], ' L')}\",\n    ]\n    return \"\\n\".join(lines)\n"
+  }
+ },
+ {
+  "date": "2026-09-22T12:00:00+03:00",
+  "message": "Count water in time order",
+  "files": {
+   "ghreport/water.py": "\"\"\"Irrigation water from the meter's counter, which counts litres and wraps from 9999 to 0.\"\"\"\n\nCOUNTER_WRAP = 10000\n\n\ndef litres_used(rows):\n    \"\"\"Litres used over the rows: the sum of the counter's steps, in time order.\"\"\"\n    ordered = sorted(rows, key=lambda r: r[\"time\"])\n    total = 0\n    previous = None\n    for row in ordered:\n        count = row[\"water_count\"]\n        if previous is not None:\n            step = count - previous\n            if step < 0:\n                step += COUNTER_WRAP\n            total += step\n        previous = count\n    return total\n"
+  }
+ },
+ {
+  "date": "2026-09-24T13:00:00+03:00",
+  "message": "Accept a folder as well as files",
+  "files": {
+   "ghreport/__main__.py": "\"\"\"Command line: python -m ghreport FILE_OR_FOLDER [...]\n\nA folder stands for every .csv file in it, in name order.\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nfrom .load import read_rows\nfrom .clean import clean_rows\nfrom .summary import summarise\nfrom .report import format_report\n\n\ndef expand(args):\n    paths = []\n    for arg in args:\n        p = Path(arg)\n        if p.is_dir():\n            paths.extend(sorted(p.glob(\"*.csv\")))\n        else:\n            paths.append(p)\n    return paths\n\n\ndef main(argv=None):\n    args = sys.argv[1:] if argv is None else argv\n    paths = expand(args)\n    for path in paths:\n        rows = read_rows(path)\n        rows, notes = clean_rows(rows)\n        print(format_report(summarise(rows)))\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "ghreport/__init__.py": "\"\"\"ghreport: the greenhouse grower's daily report, one per house, from logger files.\"\"\"\n\nVERSION = \"1.1\"\n"
+  },
+  "tag": "v1.1"
+ },
+ {
+  "date": "2026-09-29T14:00:00+03:00",
+  "message": "Add a check runner and three checks",
+  "files": {
+   "run_checks.py": "\"\"\"Run every check: each function named check_* in checks/check_*.py.\n\n    python run_checks.py            all checks\n    python run_checks.py dry        only the checks whose name contains \"dry\"\n\nPrints PASS or FAIL per check and exits 1 when one fails. A check is a plain function that uses assert.\n\"\"\"\nimport importlib.util\nimport sys\nimport traceback\nfrom pathlib import Path\n\nHERE = Path(__file__).resolve().parent\nsys.path.insert(0, str(HERE))\n\n\ndef main():\n    word = sys.argv[1] if len(sys.argv) > 1 else \"\"\n    failed = passed = 0\n    for file in sorted((HERE / \"checks\").glob(\"check_*.py\")):\n        spec = importlib.util.spec_from_file_location(file.stem, file)\n        module = importlib.util.module_from_spec(spec)\n        spec.loader.exec_module(module)\n        for name in sorted(n for n in dir(module) if n.startswith(\"check_\") and word in n):\n            try:\n                getattr(module, name)()\n            except Exception:\n                failed += 1\n                last = traceback.format_exc().strip().splitlines()[-1]\n                print(f\"FAIL {file.stem}.{name}: {last}\")\n            else:\n                passed += 1\n                print(f\"PASS {file.stem}.{name}\")\n    print(f\"{passed} passed, {failed} failed\")\n    return 1 if failed else 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "checks/check_basics.py": "\"\"\"Checks the codebase came with. Add your regression checks to checks/check_regressions.py.\"\"\"\nfrom ghreport.clean import clean_rows, out_of_range\nfrom ghreport.water import litres_used\n\n\ndef row(time, temp=22.0, rh=60.0, moisture=40.0, count=0):\n    return {\"time\": time, \"house\": \"GH-T\", \"logger\": \"LG-T\", \"temp_c\": temp, \"rh_pct\": rh,\n            \"moisture_pct\": moisture, \"water_count\": count}\n\n\ndef check_out_of_range_names_the_measure():\n    assert out_of_range(row(\"2026-01-01T00:00:00+03:00\", rh=104.0)) == [\"rh_pct\"]\n\n\ndef check_repeated_reading_is_dropped():\n    t = \"2026-01-01T00:00:00+03:00\"\n    kept, notes = clean_rows([row(t), row(t)])\n    assert len(kept) == 1, kept\n    assert len(notes) == 1, notes\n\n\ndef check_counter_wrap():\n    rows = [row(\"2026-01-01T00:00:00+03:00\", count=9990), row(\"2026-01-01T00:15:00+03:00\", count=5)]\n    assert litres_used(rows) == 15\n"
+  }
+ },
+ {
+  "date": "2026-10-01T15:00:00+03:00",
+  "message": "List the notes under each report",
+  "files": {
+   "ghreport/__main__.py": "\"\"\"Command line: python -m ghreport FILE_OR_FOLDER [...]\n\nA folder stands for every .csv file in it, in name order.\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nfrom .load import read_rows\nfrom .clean import clean_rows\nfrom .summary import summarise\nfrom .report import format_report\n\n\ndef expand(args):\n    paths = []\n    for arg in args:\n        p = Path(arg)\n        if p.is_dir():\n            paths.extend(sorted(p.glob(\"*.csv\")))\n        else:\n            paths.append(p)\n    return paths\n\n\ndef main(argv=None):\n    args = sys.argv[1:] if argv is None else argv\n    paths = expand(args)\n    for path in paths:\n        rows = read_rows(path)\n        rows, notes = clean_rows(rows)\n        print(format_report(summarise(rows), notes))\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "ghreport/report.py": "\"\"\"Format a summary as the text the growing manager reads.\"\"\"\n\n\ndef show(value, unit=\"\"):\n    if value is None:\n        return \"no data\"\n    if isinstance(value, float):\n        return f\"{value:.1f}{unit}\"\n    return f\"{value}{unit}\"\n\n\ndef format_report(summary, notes):\n    lines = [\n        f\"House {summary['house']}  {summary['day']}  ({summary['readings']} readings)\",\n        f\"  mean temperature   {show(summary['mean_temp_c'], ' C')}\",\n        f\"  max temperature    {show(summary['max_temp_c'], ' C')}\",\n        f\"  min humidity       {show(summary['min_rh_pct'], ' %')}\",\n        f\"  dry hours          {show(summary['dry_hours'], ' h')}\",\n        f\"  irrigation water   {show(summary['water_litres'], ' L')}\",\n        f\"  notes              {len(notes)}\",\n    ]\n    lines += [f\"    - {n}\" for n in notes]\n    return \"\\n\".join(lines)\n"
+  }
+ },
+ {
+  "date": "2026-10-05T10:00:00+03:00",
+  "message": "Simplify the repeated-reading key",
+  "files": {
+   "ghreport/clean.py": "\"\"\"Drop repeated readings and blank out values a sensor cannot have produced.\"\"\"\n\nLIMITS = {\n    \"temp_c\": (-5.0, 55.0),\n    \"rh_pct\": (0.0, 100.0),\n    \"moisture_pct\": (0.0, 100.0),\n}\n\n\ndef out_of_range(row):\n    \"\"\"The names of the measures in this row that fall outside LIMITS.\"\"\"\n    bad = []\n    for name, (low, high) in LIMITS.items():\n        value = row[name]\n        if value is not None and not low <= value <= high:\n            bad.append(name)\n    return bad\n\n\ndef flag(row, notes=None):\n    \"\"\"Add one note per out-of-range value of the row to notes, and return notes.\"\"\"\n    if notes is None:\n        notes = []\n    for name in out_of_range(row):\n        notes.append(f\"{row['time']} {name}={row[name]} out of range\")\n    return notes\n\n\ndef clean_rows(rows):\n    \"\"\"Return (kept rows, notes). A repeated (logger, time) is dropped; bad values become None.\"\"\"\n    seen = set()\n    kept = []\n    notes = []\n    for row in rows:\n        key = (row[\"logger\"], row[\"time\"][:13])\n        if key in seen:\n            notes.append(f\"{row['time']} repeated reading dropped\")\n            continue\n        seen.add(key)\n        problems = flag(row)\n        if problems:\n            notes.extend(problems)\n            for name in out_of_range(row):\n                row[name] = None\n        kept.append(row)\n    return kept, notes\n"
+  }
+ },
+ {
+  "date": "2026-10-07T11:00:00+03:00",
+  "message": "Show two decimals in the report",
+  "files": {
+   "ghreport/report.py": "\"\"\"Format a summary as the text the growing manager reads.\"\"\"\n\n\ndef show(value, unit=\"\"):\n    if value is None:\n        return \"no data\"\n    if isinstance(value, float):\n        return f\"{value:.2f}{unit}\"\n    return f\"{value}{unit}\"\n\n\ndef format_report(summary, notes):\n    lines = [\n        f\"House {summary['house']}  {summary['day']}  ({summary['readings']} readings)\",\n        f\"  mean temperature   {show(summary['mean_temp_c'], ' C')}\",\n        f\"  max temperature    {show(summary['max_temp_c'], ' C')}\",\n        f\"  min humidity       {show(summary['min_rh_pct'], ' %')}\",\n        f\"  dry hours          {show(summary['dry_hours'], ' h')}\",\n        f\"  irrigation water   {show(summary['water_litres'], ' L')}\",\n        f\"  notes              {len(notes)}\",\n    ]\n    lines += [f\"    - {n}\" for n in notes]\n    return \"\\n\".join(lines)\n"
+  }
+ },
+ {
+  "date": "2026-10-09T12:00:00+03:00",
+  "message": "Say where the plausibility limits come from",
+  "files": {
+   "ghreport/clean.py": "\"\"\"Drop repeated readings and blank out values a sensor cannot have produced.\"\"\"\n\n# The grower's own plausibility limits, not an industry standard\nLIMITS = {\n    \"temp_c\": (-5.0, 55.0),\n    \"rh_pct\": (0.0, 100.0),\n    \"moisture_pct\": (0.0, 100.0),\n}\n\n\ndef out_of_range(row):\n    \"\"\"The names of the measures in this row that fall outside LIMITS.\"\"\"\n    bad = []\n    for name, (low, high) in LIMITS.items():\n        value = row[name]\n        if value is not None and not low <= value <= high:\n            bad.append(name)\n    return bad\n\n\ndef flag(row, notes=None):\n    \"\"\"Add one note per out-of-range value of the row to notes, and return notes.\"\"\"\n    if notes is None:\n        notes = []\n    for name in out_of_range(row):\n        notes.append(f\"{row['time']} {name}={row[name]} out of range\")\n    return notes\n\n\ndef clean_rows(rows):\n    \"\"\"Return (kept rows, notes). A repeated (logger, time) is dropped; bad values become None.\"\"\"\n    seen = set()\n    kept = []\n    notes = []\n    for row in rows:\n        key = (row[\"logger\"], row[\"time\"][:13])\n        if key in seen:\n            notes.append(f\"{row['time']} repeated reading dropped\")\n            continue\n        seen.add(key)\n        problems = flag(row)\n        if problems:\n            notes.extend(problems)\n            for name in out_of_range(row):\n                row[name] = None\n        kept.append(row)\n    return kept, notes\n",
+   "ghreport/__init__.py": "\"\"\"ghreport: the greenhouse grower's daily report, one per house, from logger files.\"\"\"\n\nVERSION = \"1.2\"\n"
+  },
+  "tag": "v1.2"
+ },
+ {
+  "date": "2026-10-13T13:00:00+03:00",
+  "message": "Describe the water counter in the README",
+  "files": {
+   "README.md": "# ghreport\n\nThe greenhouse grower's daily report. Each of the six houses, GH-A to GH-F, has one sensor\nlogger (LG-A to LG-F) that writes a reading every 15 minutes: air temperature, relative humidity,\nsoil moisture and the irrigation water meter's counter, which counts litres and wraps from 9999\nto 0. The data analyst runs:\n\n    python -m ghreport data/2026-10-14            # every house's report for one day\n    python -m ghreport data/2026-10-14/GH-A.csv   # one house\n    python run_checks.py                          # the checks\n"
+  }
+ },
+ {
+  "date": "2026-10-15T14:00:00+03:00",
+  "message": "Print a usage line when no file is given",
+  "files": {
+   "ghreport/__main__.py": "\"\"\"Command line: python -m ghreport FILE_OR_FOLDER [...]\n\nA folder stands for every .csv file in it, in name order.\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nfrom .load import read_rows\nfrom .clean import clean_rows\nfrom .summary import summarise\nfrom .report import format_report\n\n\ndef expand(args):\n    paths = []\n    for arg in args:\n        p = Path(arg)\n        if p.is_dir():\n            paths.extend(sorted(p.glob(\"*.csv\")))\n        else:\n            paths.append(p)\n    return paths\n\n\ndef main(argv=None):\n    args = sys.argv[1:] if argv is None else argv\n    paths = expand(args)\n    if not paths:\n        print(\"usage: python -m ghreport FILE_OR_FOLDER [...]\", file=sys.stderr)\n        return 2\n    for path in paths:\n        rows = read_rows(path)\n        rows, notes = clean_rows(rows)\n        print(format_report(summarise(rows), notes))\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n"
+  }
+ },
+ {
+  "date": "2026-10-20T15:00:00+03:00",
+  "message": "Add a docstring to to_number",
+  "files": {
+   "ghreport/load.py": "\"\"\"Read one logger file into a list of rows (dictionaries with numbers, not text).\"\"\"\nimport csv\n\nMEASURES = (\"temp_c\", \"rh_pct\", \"moisture_pct\")\n\n\ndef to_number(text):\n    \"\"\"'23.4' -> 23.4; an empty cell (the sensor gave no value) -> None.\"\"\"\n    text = text.strip()\n    if text == \"\":\n        return None\n    return float(text)\n\n\ndef read_rows(path):\n    rows = []\n    with open(path, newline=\"\", encoding=\"utf-8\") as f:\n        for record in csv.DictReader(f):\n            row = {\n                \"time\": record[\"time\"],\n                \"house\": record[\"house\"],\n                \"logger\": record[\"logger\"],\n            }\n            for name in MEASURES:\n                row[name] = to_number(record[name])\n            row[\"water_count\"] = int(record[\"water_count\"])\n            rows.append(row)\n    return rows\n"
+  }
+ },
+ {
+  "date": "2026-10-22T10:00:00+03:00",
+  "message": "State that all data is synthetic",
+  "files": {
+   "README.md": "# ghreport\n\nThe greenhouse grower's daily report. Each of the six houses, GH-A to GH-F, has one sensor\nlogger (LG-A to LG-F) that writes a reading every 15 minutes: air temperature, relative humidity,\nsoil moisture and the irrigation water meter's counter, which counts litres and wraps from 9999\nto 0. The data analyst runs:\n\n    python -m ghreport data/2026-10-14            # every house's report for one day\n    python -m ghreport data/2026-10-14/GH-A.csv   # one house\n    python run_checks.py                          # the checks\n\nPython 3.11 or later, standard library only. All data is synthetic: the grower, its houses and\nits readings are invented.\n"
+  }
+ },
+ {
+  "date": "2026-10-26T11:00:00+03:00",
+  "message": "Release 1.3",
+  "files": {
+   "ghreport/__init__.py": "\"\"\"ghreport: the greenhouse grower's daily report, one per house, from logger files.\"\"\"\n\nVERSION = \"1.3\"\n"
+  },
+  "tag": "v1.3"
+ }
+]

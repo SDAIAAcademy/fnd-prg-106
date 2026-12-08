@@ -1,142 +1,626 @@
-<section class="slide title" id="title" data-auto="title">
-  <aside class="notes">REPLACE: welcome; introduce yourself; one question to the room that calibrates the pace; the rhythm of the day</aside>
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>Welcome the room and introduce yourself. Ask one calibrating question: "Who has fixed a bug this month without asking an assistant or a colleague?" The answers set the pace of sessions 1 and 4.</p><p>The rhythm of Day 1: four sessions of 75 minutes, each about 25 minutes of slides and demonstration, then a 50-minute lab. Breaks are yours: press B.</p></aside>
 </section>
 
-<section class="slide" id="agenda" data-auto="agenda"></section>
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1"></section>
+
+<section class="slide" id="the-case" data-lo="LO1 LO3" data-minutes="2">
+  <div class="kicker">The case for two days</div>
+  <h2>A small codebase turns greenhouse sensor files into a daily report</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>A <b>greenhouse grower</b> runs six houses, <b>GH-A to GH-F</b>, with one sensor logger each</li>
+      <li>A logger writes temperature, humidity, soil moisture and a water counter every 15 minutes: <b>96 readings a day</b></li>
+      <li>The analyst's package <code>ghreport</code> makes one report per house</li>
+      <li>Bug reports come from the growing manager and the irrigation technician</li>
+    </ul>
+    <div class="card c-teal"><h4>By the end of Day 2</h4><p class="small mb0">You read code you did not write, predict what it does, and find and fix faults in it alone, with a log that shows how.</p></div>
+  </div>
+  <div class="callout note mt"><b>Synthetic.</b> The grower, its houses, files and history are invented; people appear as roles only.</div>
+  <aside class="notes"><p>Tell the story in one minute. The grower has no name on purpose: it is one of many growers, and nothing here describes a real one. The dryness threshold (25 % soil moisture) and the plausibility limits are the grower's own rules in the code, not an industry standard.</p></aside>
+</section>
+
+<section class="slide" id="setup-check" data-minutes="2">
+  <div class="kicker">Setup check</div>
+  <h2>Two tools and one command prove the laptop is ready</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="terminal"><code class="language-bash">git --version
+uv --version
+uv run labs/kit/lab.py setup
+cd ../debug-labs
+uv run lab.py list</code></pre>
+    <ul class="bullets">
+      <li><b>Git</b>, any recent version: the bisection lab on Day 2 uses it</li>
+      <li><b>uv</b>: it brings Python 3.11 or later, so nothing else to install</li>
+      <li>A terminal: Git Bash, PowerShell, or the terminal on macOS or Linux</li>
+      <li>The last command lists the eight labs</li>
+    </ul>
+  </div>
+  <div class="callout tip mt"><b>Pre-work done?</b> The self-study asked you to trace one program at home. Keep it open: session 1 starts from it.</div>
+  <aside class="notes"><p>Run this while people arrive. The workspace goes beside the course folder; on Windows keep the path short (<code>setup --to</code> another folder). No key, no account and no model are needed for any lab.</p><p>If <code>uv run</code> is slow the first time, it is fetching Python once; later runs are fast.</p></aside>
+</section>
+
+<section class="slide" id="assistants-off" data-lo="LO5" data-minutes="1">
+  <div class="kicker">The rule of the workshop</div>
+  <h2>Assistants stay off until the last session</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Every drill, lab and the practical</h4><p class="small mb0">No assistant and no tutor. Your reading, your experiments, your log.</p></div>
+    <div class="card c-teal"><h4>Session 2.4 only</h4><p class="small mb0">After an unaided attempt, you compare what an AI tutor does to your thinking.</p></div>
+  </div>
+  <p class="small mt">Reading and debugging are the skills most at risk when practice is handed to an assistant. Session 2.4 shows the evidence.</p>
+  <aside class="notes"><p>Say why without lecturing: these two days are practice, and practice that an assistant does for you does not stay with you. The final session looks at two trials. If someone uses an assistant during a lab, ask them to start the lab again with <code>--discard</code>.</p></aside>
+</section>
 
 <!-- Session 1 -->
 
-<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
 
-<section class="slide" id="s1-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+<section class="slide" id="predict-then-run" data-lo="LO1" data-minutes="2">
+  <div class="kicker">The drill</div>
+  <h2>Predict first, then let the computer mark you</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Read</b>the whole program once, without a pen</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · Trace</b>line by line, keeping a table of names</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>3 · Write</b>every line you expect it to print</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>4 · Run</b>and explain each difference</div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <div class="callout warn mt"><b>What goes wrong.</b> Running first and explaining afterwards feels like learning, but it trains you to accept output, not to predict it.</div>
+  <aside class="notes"><p>The order matters: the prediction is the exercise, the run is only the marker. In the lab the check tells you where your first wrong line is, never what the right line is.</p></aside>
 </section>
 
-<section class="slide" id="s1-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="state-table" data-lo="LO1" data-minutes="2">
+  <div class="kicker">Recap from FND-PRG-101</div>
+  <h2>A trace table records each name and its value after each line</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="trace me"><code class="language-python">total = 0
+for v in [3, 5, 2]:
+    if v &gt; 2:
+        total += v
+print(total)</code></pre>
+    <table class="t small">
+      <tr><th>After line</th><th>v</th><th>total</th></tr>
+      <tr><td>1</td><td></td><td>0</td></tr>
+      <tr><td>4 (v is 3)</td><td>3</td><td>3</td></tr>
+      <tr><td>4 (v is 5)</td><td>5</td><td>8</td></tr>
+      <tr><td>3 (v is 2)</td><td>2</td><td>8</td></tr>
+      <tr class="hl"><td>5</td><td>2</td><td>prints 8</td></tr>
+    </table>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <p class="small mt">FND-PRG-101 traced programs of 10 to 30 lines. Here they grow to 60 lines and add three traps: aliasing, scope and mutation.</p>
+  <aside class="notes"><p>One minute: this is the prerequisite, not new teaching. Point out that the loop variable keeps its last value after the loop. Then move on to what is new.</p></aside>
+</section>
+
+<section class="slide" id="names-and-objects" data-lo="LO1" data-minutes="3">
+  <div class="kicker">The model behind every trap</div>
+  <h2>A name points at an object; assignment moves the arrow, it never copies</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="example"><code class="language-python">levels = [40, 38]
+spare = levels          # a second arrow
+spare.append(35)        # changes the one list
+print(levels)           # [40, 38, 35]
+spare = [0]             # moves the arrow only
+print(levels)           # [40, 38, 35]</code></pre>
+    <ul class="bullets">
+      <li>Two names, <b>one list</b>: a change through either is seen by both</li>
+      <li><code>spare = [0]</code> rebinds <code>spare</code>; <code>levels</code> is untouched</li>
+      <li><code>list(x)</code>, <code>x[:]</code> or <code>dict(x)</code> make a new object, one level deep</li>
+      <li>Numbers and strings cannot change, so sharing them never surprises</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Draw it on the board: two names, two arrows, one box. Then redraw after <code>spare = [0]</code>. This drawing is what participants should do on paper in the lab.</p><p>Ask: "What would <code>levels is spare</code> print after line 3? After line 5?" (True, then False.)</p></aside>
+</section>
+
+<section class="slide" id="aliasing-in-containers" data-lo="LO1" data-minutes="2">
+  <div class="kicker">Aliasing</div>
+  <h2>A container can hold the same object twice</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>One object, three places</h4><pre class="code s"><code class="language-python">blank = {"ok": 0}
+week = [blank] * 3
+week[0]["ok"] = 7
+print(week[2]["ok"])    # 7</code></pre></div>
+    <div class="card c-teal"><h4>Three objects</h4><pre class="code s"><code class="language-python">week = [{"ok": 0} for _ in range(3)]
+week[0]["ok"] = 7
+print(week[2]["ok"])    # 0</code></pre></div>
+  </div>
+  <div class="callout tip mt"><b>Trace it.</b> When a list is made with <code>*</code> or filled with one name, ask how many objects exist, not how many slots.</div>
+  <aside class="notes"><p>The same trap appears in the lab with a different shape. Do not point at the lab's programs; let them find it.</p></aside>
+</section>
+
+<section class="slide" id="scope-rule" data-lo="LO1" data-minutes="2">
+  <div class="kicker">Scope</div>
+  <h2>Assigning to a name inside a function makes it local, unless you say otherwise</h2>
+  <table class="t small">
+    <tr><th>Inside the function you write</th><th>The name is</th></tr>
+    <tr><td>only reads <code>threshold</code></td><td>found outside: local, then enclosing, then global, then built-in</td></tr>
+    <tr><td><code>threshold = 30</code></td><td>a new local name; the outer one is untouched</td></tr>
+    <tr><td><code>global threshold</code>, then assigns</td><td>the module's name, changed for everyone</td></tr>
+    <tr class="hl"><td><code>nonlocal seen</code>, then assigns</td><td>the enclosing function's name, kept between calls of the inner one</td></tr>
+  </table>
+  <p class="small mt">A function that both reads and then assigns the same outer name without <code>global</code> fails with <code>UnboundLocalError</code>.</p>
+  <aside class="notes"><p>Demonstrate the last line: a function that prints <code>x</code> and then sets <code>x = 1</code>. Python decides at compile time that <code>x</code> is local in the whole function, so the print fails. That surprises everyone once.</p></aside>
+</section>
+
+<section class="slide" id="mutation-through-parameter" data-lo="LO1" data-minutes="2">
+  <div class="kicker">Mutation</div>
+  <h2>A function receives the caller's object, not a copy of it</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="example"><code class="language-python">def drop_negatives(values):
+    values[:] = [v for v in values if v &gt;= 0]
+
+def without_negatives(values):
+    return [v for v in values if v &gt;= 0]
+
+flow = [4, -1, 6]
+without_negatives(flow)
+print(flow)          # [4, -1, 6]
+drop_negatives(flow)
+print(flow)          # [4, 6]</code></pre>
+    <ul class="bullets">
+      <li><code>values[:] = ...</code>, <code>.append</code>, <code>.sort</code>, <code>.clear</code> change the caller's list</li>
+      <li><code>values = ...</code> inside the function changes nothing outside</li>
+      <li>Methods that change a list in place return <b>None</b></li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Ask the room to predict both prints before you reveal the comments. Then ask which of the two functions they would rather find in a codebase they did not write, and why (the one that returns: no hidden effect).</p></aside>
+</section>
+
+<section class="slide" id="default-made-once" data-lo="LO1" data-minutes="2">
+  <div class="kicker">The trap that survives code review</div>
+  <h2>A default value is made once, when def runs, and shared by every call</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="example"><code class="language-python">def remember(code, seen=[]):
+    seen.append(code)
+    return seen
+
+print(remember("V1"))   # ['V1']
+print(remember("V2"))   # ['V1', 'V2']</code></pre>
+    <pre class="code" data-file="the usual cure"><code class="language-python">def remember(code, seen=None):
+    if seen is None:
+        seen = []
+    seen.append(code)
+    return seen</code></pre>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> The first call looks right, so a test with one call passes. Trace two calls.</div>
+  <aside class="notes"><p>The Python tutorial warns about this under "Default argument values". Point at that page in the sources if asked.</p><p>Sources: docs.python.org tutorial, default argument values.</p></aside>
+</section>
+
+<section class="slide" id="check-aliasing" data-lo="LO1" data-minutes="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does the last line print?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead"><code>a = [1, 2]</code>, then <code>b = a</code>, then <code>b += [3]</code>, then <code>b = b + [4]</code>, then <code>print(a, b)</code>.</p>
+    <div class="opts">
+      <div class="opt" data-why="Treats b = a as a copy: then += would leave a alone, but b = a only adds a second name">[1, 2] [1, 2, 3, 4]</div>
+      <div class="opt" data-ok>[1, 2, 3] [1, 2, 3, 4]</div>
+      <div class="opt" data-why="Treats b = b + [4] as a change in place: + builds a new list and moves b's arrow to it">[1, 2, 3, 4] [1, 2, 3, 4]</div>
+      <div class="opt" data-why="Assumes += rebinds like +: on a list, += extends the same object in place">[1, 2] [1, 2, 4]</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <code>+=</code> extends the one list both names point at; <code>b + [4]</code> makes a new list, so only <code>b</code> moves.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Draw the arrows after each statement. Most errors are A (thinking <code>b = a</code> copies) or C (thinking <code>+</code> changes in place).</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-1" data-auto="lab" data-lab="1.1" data-minutes="50">
+  <aside class="notes"><p>Hand out the nine programs on paper, or have participants open them in a plain editor. AI-off: no assistant, no interpreter before the prediction. Walk the room in round 1 and ask for the name-and-object table, not the answer.</p><p>At the end, collect the scores the check prints: the share of lines predicted exactly is the outcome's drill score (80% is the bar). Debrief with one surprise per table. The outputs and their reasons are in the answer key.</p></aside>
 </section>
 
 <!-- Session 2 -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="s2-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="parsons-what" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Parsons problems</div>
+  <h2>A Parsons problem gives you the right lines in the wrong order</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li>You choose the <b>order and the structure</b>, not the syntax</li>
+      <li>Every line is real code: you must read each one to place it</li>
+      <li>The function must pass its tests, so a guess shows at once</li>
+      <li>Distractors are lines that look right and are not</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <pre class="code" data-file="a tiny one"><code class="language-python">A:     return n
+B: def count_warm(temps, limit):
+C:         if t &gt; limit:
+D:     n = 0
+E:     for t in temps:
+F:             n += 1</code></pre>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Solve this one with the room: B D E C F A. Ask how they knew D comes before E (the counter must exist before the loop) and how they knew A is not inside the loop (it would return after the first value).</p></aside>
 </section>
 
-<section class="slide" id="s2-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
+<section class="slide" id="distractors" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Distractor lines</div>
+  <h2>A distractor is a near miss that a test can catch</h2>
+  <table class="t small">
+    <tr><th>Right line</th><th>Distractor</th><th>The test that catches it</th></tr>
+    <tr><td><code>if t &gt; limit:</code></td><td><code>if t &gt;= limit:</code></td><td>a value exactly at the limit</td></tr>
+    <tr><td><code>if t is not None:</code></td><td><code>if t:</code></td><td>a real reading of <code>0.0</code></td></tr>
+    <tr><td><code>for i in range(1, len(xs)):</code></td><td><code>for i in range(len(xs)):</code></td><td>the first item, which <code>xs[i - 1]</code> pairs with the last</td></tr>
+    <tr class="hl"><td><code>out = []</code></td><td><code>out = values</code></td><td>the input list after the call</td></tr>
+  </table>
+  <p class="small mt">For each line you leave out, say which test it breaks. That sentence is the skill.</p>
+  <aside class="notes"><p>Four common families of distractor, shown on other functions; the lab uses three of them, and adds wrong signs and wrong starting values. The last row is aliasing again: appending to the list you loop over can loop for ever.</p></aside>
+</section>
+
+<section class="slide" id="faded-examples" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Faded worked examples</div>
+  <h2>Read a complete example, then complete copies with more of it missing</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+    <div class="step c-teal"><b>Example 1</b>complete: read it aloud, line by line</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Example 2</b>the same pattern, two lines blank</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Example 3</b>the same pattern, most lines blank</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout tip mt"><b>Why it works.</b> You copy the structure of the solution, not its text: each blank asks what that line is for.</div>
+  <aside class="notes"><p>In the lab the three examples are the highest temperature, the lowest humidity and the spread. All three skip missing values the same way. Ask: "What does the first example do with None, and why before the comparison?"</p></aside>
+</section>
+
+<section class="slide" id="explain-aloud" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Explaining code aloud</div>
+  <h2>Pairs split the work: one arranges, one explains</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>The arranger</h4><p class="small mb0">Places the lines and writes the order. Does not explain.</p></div>
+    <div class="card c-purple"><h4>The explainer</h4><p class="small mb0">Says what each line does as it is placed, and stops the arranger at any line they cannot explain.</p></div>
+  </div>
+  <ul class="bullets mt">
+    <li>Swap roles after every problem</li>
+    <li>"I don't know what this line is for" is a good sentence: it is where the bug hides</li>
+  </ul>
+  <aside class="notes"><p>Explaining aloud forces the gap between "it looks right" and "I know why it is right" into the open. Walk the room: if the explainer is silent, ask them to read the next line aloud.</p></aside>
+</section>
+
+<section class="slide" id="read-tests-first" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Where to start reading</div>
+  <h2>Read the tests before the code: they say what the code promises</h2>
+  <pre class="code" data-file="tests of a function you have not seen"><code class="language-python">assert median_known([3.0, None, 1.0]) == 2.0
+assert median_known([None]) is None
+assert median_known([]) is None</code></pre>
+  <ul class="bullets mt">
+    <li>Line 1: missing values are skipped, and the median of two is their mean</li>
+    <li>Lines 2 and 3: no known value gives None, not an error</li>
+    <li>Now you know what to look for in the body</li>
+  </ul>
+  <aside class="notes"><p>In every Parsons problem the tests come with the lines. Ask participants to read them first and to say, before placing any line, what each test rules out.</p></aside>
+</section>
+
+<section class="slide" id="worked-parsons" data-lo="LO1" data-minutes="4">
+  <div class="kicker">Demonstration</div>
+  <h2>Solve one aloud: the lines, the tests, then the order</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="lines"><code class="language-python">A:     return hot
+B:     hot = []
+C: def hot_houses(temps, limit=30.0):
+D:         if t is not None and t &gt; limit:
+E:     for house, t in temps.items():
+F:             hot.append(house)
+G:     hot = temps
+H:         if t &gt; limit:</code></pre>
+    <pre class="code" data-file="tests"><code class="language-python">assert hot_houses({"H1": 31.0, "H2": None}) == ["H1"]
+assert hot_houses({}) == []</code></pre>
+  </div>
+  <p class="small mt">Order: C B E D F A. G returns the dictionary itself; H fails on None.</p>
+  <aside class="notes"><p>Do it live: read the tests aloud first, then place C, ask why B and not G, place E, ask why D and not H (the None test). Reveal the order line only at the end. Four minutes.</p></aside>
+</section>
+
+<section class="slide" id="parsons-evidence" data-lo="LO1" data-minutes="2">
+  <div class="kicker">Why drill this way</div>
+  <h2>Reading and ordering code is practice you can check in minutes</h2>
+  <ul class="bullets">
+    <li>A Parsons problem isolates <b>structure</b>: loops, conditions and order, with no typing errors in the way</li>
+    <li>A faded example moves you from reading a solution to producing one, a step at a time</li>
+    <li>Both give an answer the tests can mark at once, so you practise many times in one session</li>
+    <li>Both are the practice an assistant would otherwise do for you</li>
+  </ul>
+  <aside class="notes"><p>Keep this practical. Runestone Academy publishes many Parsons problems with distractors for practice at home; it is a tool example, not an endorsement.</p></aside>
+</section>
+
+<section class="slide" id="check-parsons" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which line is the distractor?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">A function must return the number of readings strictly above <code>limit</code>, ignoring missing ones (None). Its test includes a reading exactly equal to <code>limit</code> and a reading of None. Which of these lines must be left out?</p>
+    <div class="opts">
+      <div class="opt" data-why="Needed: the counter has to exist before the loop adds to it">n = 0</div>
+      <div class="opt" data-why="Needed: the None test passes only if missing readings are skipped first">if v is not None and v &gt; limit:</div>
+      <div class="opt" data-why="Needed: the function promises a number, so it must return the counter">return n</div>
+      <div class="opt" data-ok>if v is not None and v &gt;= limit:</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <code>&gt;=</code> counts the reading equal to the limit, which "strictly above" excludes: the boundary test catches it.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Ask which test catches it (the reading equal to the limit). If someone chose B, ask what <code>None &gt; limit</code> does without the first condition (a TypeError).</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2" data-minutes="50">
+  <aside class="notes"><p>Pairs, with one arranger and one explainer, swapping after every problem. AI-off. The check assembles the order and runs the tests; it never shows the order. The p3 distractor that appends to the list it loops over never finishes: the check stops it after ten seconds, which is a good debrief point about aliasing.</p><p>Debrief: one distractor that fooled each pair, and the test that caught it.</p></aside>
 </section>
 
 <!-- Session 3 -->
 
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
 
-<section class="slide" id="s3-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
-  </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+<section class="slide" id="python-m" data-lo="LO1 LO3" data-minutes="3">
+  <div class="kicker">Entry points</div>
+  <h2>The command a person types tells you which file runs first</h2>
+  <table class="t small">
+    <tr><th>Command</th><th>Runs first</th></tr>
+    <tr><td><code>python tool.py</code></td><td><code>tool.py</code>, from the top</td></tr>
+    <tr><td><code>python -m tool</code> (a package)</td><td><code>tool/__main__.py</code></td></tr>
+    <tr><td><code>python -m tool.sub</code></td><td><code>tool/sub.py</code></td></tr>
+    <tr class="hl"><td>an installed command <code>tool</code></td><td>the function named in the project's metadata</td></tr>
+  </table>
+  <p class="small mt">Then look for the guard <code>if __name__ == "__main__":</code> and the function it calls: that is where the work starts.</p>
+  <aside class="notes"><p>Open any package from your own work, or the standard library's <code>json</code> package, and show its <code>__main__.py</code>. Do not open the lab's codebase: finding its entry point is question 1 of the lab.</p></aside>
 </section>
 
-<section class="slide" id="s3-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="imports-are-a-map" data-lo="LO1" data-minutes="3">
+  <div class="kicker">The map</div>
+  <h2>The import lines of each file are a map of who uses whom</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="terminal"><code class="language-bash">grep -n "^from\|^import" pkg/*.py
+grep -n "def " pkg/*.py
+grep -rn "THRESHOLD" pkg</code></pre>
+    <ul class="bullets">
+      <li>The first line lists every dependency, file by file</li>
+      <li>The second lists every function and where it lives</li>
+      <li>The third finds where a name is defined and every place it is used</li>
+      <li>On Windows without Git Bash: your editor's search, or <code>findstr /n</code></li>
+    </ul>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>Run these on a small package you know. The point is speed: in two minutes you have a list of files, functions and dependencies, before reading any body.</p></aside>
+</section>
+
+<section class="slide" id="follow-one-value" data-lo="LO1 LO3" data-minutes="3">
+  <div class="kicker">Reading with a question</div>
+  <h2>Follow one value from where it is printed back to where it is made</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · The output</b>find the format string that prints it</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · The key</b>which dictionary key or variable fills it</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>3 · The maker</b>the function that sets that key</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>4 · Its inputs</b>where those come from, one level at a time</div>
+  </div>
+  <div class="callout tip mt"><b>Read with a question.</b> "Where does this number come from?" is answered in minutes; "how does this package work?" is never finished.</div>
+  <aside class="notes"><p>Demonstrate on the report's <code>notes</code> line, which the lab does not ask about: from the format string in <code>report.py</code>, to <code>len(notes)</code>, to <code>clean_rows</code>. Stop there; the water figure is the lab's.</p></aside>
+</section>
+
+<section class="slide" id="call-path" data-lo="LO1" data-minutes="3">
+  <div class="kicker">A call path</div>
+  <h2>A call path names each function between the command and the line</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="callpath.txt of an invented package"><code>shop/__main__.py:main
+shop/orders.py:load_orders
+shop/money.py:parse_amount</code></pre>
+    <ul class="bullets">
+      <li>One line per call, from the outside in</li>
+      <li>Each line is a <b>file</b> and a <b>function</b></li>
+      <li>The last line is where the value is computed</li>
+      <li>Later, a traceback prints the same path for you, when something fails</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Make the link to Day 2: a traceback is a call path the computer writes at the moment of failure. Today you write it by reading, so tomorrow the traceback looks familiar.</p></aside>
+</section>
+
+<section class="slide" id="explain-a-module" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Explaining code aloud</div>
+  <h2>Explain a module in three sentences before you change it</h2>
+  <ol class="bullets">
+    <li><b>What it is for</b>: one sentence a non-programmer would understand</li>
+    <li><b>What goes in and what comes out</b>: its functions' arguments and returns</li>
+    <li><b>What it assumes</b>: the order of rows, a unit, a column that must exist</li>
+  </ol>
+  <div class="callout warn mt"><b>What goes wrong.</b> The third sentence is the one people skip, and it is where most faults hide: an assumption that a later file breaks.</div>
+  <aside class="notes"><p>Do it once for a module of your choice. In the lab each participant explains two answers to a partner, who points at the code while they speak.</p></aside>
+</section>
+
+<section class="slide" id="top-down-bottom-up" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Two ways in</div>
+  <h2>Read top down to see the plan, bottom up to see what a line really does</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Top down</h4><p class="small mb0">Start at the entry point and read only the names of the functions it calls. You get the plan of the program in a minute.</p></div>
+    <div class="card c-coral"><h4>Bottom up</h4><p class="small mb0">Start at one line and trace its inputs by hand. You get the truth about that line, whatever the names promise.</p></div>
+  </div>
+  <p class="small mt">Switch when the plan stops answering your question. A function called <code>clean</code> may not clean what you think.</p>
+  <aside class="notes"><p>A name is a claim by the author, not a fact. Ask the room for an example from their own work of a function whose name lied.</p></aside>
+</section>
+
+<section class="slide" id="predict-the-failure" data-lo="LO1 LO3" data-minutes="3">
+  <div class="kicker">From reading to debugging</div>
+  <h2>Predict where an odd input would fail before you try it</h2>
+  <ul class="bullets">
+    <li>An empty file, a missing cell, a row out of order, a value at the limit</li>
+    <li>Trace the odd input through the call path on paper and name the line that fails</li>
+    <li>Then run it: a correct prediction means you understand the code; a wrong one shows you where you do not</li>
+  </ul>
+  <div class="callout tip mt"><b>In the lab.</b> Question 6 asks you to predict one failure by reading, then test it.</div>
+  <aside class="notes"><p>This is the bridge to session 4: a prediction you can test is a hypothesis. Keep the specific odd input for question 6 to the lab.</p></aside>
+</section>
+
+<section class="slide" id="check-entry-point" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where do you start reading?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">A colleague runs <code>python -m invoices summary march</code>. The package <code>invoices/</code> has <code>__init__.py</code>, <code>__main__.py</code>, <code>load.py</code>, <code>summary.py</code> and <code>tests/</code>. The printed total is wrong. Which file do you open first?</p>
+    <div class="opts">
+      <div class="opt" data-ok>invoices/__main__.py, to see what the command calls</div>
+      <div class="opt" data-why="Assumes the word summary in the command names a file: it is an argument that __main__ reads, and may lead elsewhere">invoices/summary.py, because the command says summary</div>
+      <div class="opt" data-why="Treats __init__ as the entry point: -m on a package runs __main__.py, after __init__ has only been imported">invoices/__init__.py, because it runs first</div>
+      <div class="opt" data-why="Starts from the code that checks, not the code that runs: useful later, but it does not show what this command did">the tests/ folder, to see what is checked</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <code>python -m</code> on a package runs its <code>__main__.py</code>; from there the call path leads to the line that makes the total.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. B is tempting and often right by luck; the point is to follow the call, not the name. C: <code>__init__.py</code> is imported first, but the command's work is in <code>__main__.py</code>.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3" data-minutes="50">
+  <aside class="notes"><p>This lab is an addition to the entry's list: it prepares the bug hunt by mapping the same codebase, here without its defects. AI-off; grep and the editor's search are allowed, the debugger is not (Day 2).</p><p>The check records the real calls while the report runs and tests the call path against them. Debrief: two pairs explain their call path aloud; ask what the water function assumes about the order of rows.</p></aside>
 </section>
 
 <!-- Session 4 -->
 
-<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1"></section>
 
-<section class="slide" id="s4-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
-  </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
-</section>
-
-<section class="slide" id="s4-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
+<section class="slide" id="the-method" data-lo="LO3" data-minutes="3">
+  <div class="kicker">A repeatable method</div>
+  <h2>Six steps turn a bug report into a fix you can defend</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+    <div class="step c-teal"><b>Reproduce</b>one command, every time</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Isolate</b>shrink the input, halve the code</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Hypothesise</b>one cause you can test</div>
+    <div class="arrow">→</div>
+    <div class="step c-amber"><b>Test</b>an experiment that could prove it wrong</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Fix</b>the cause, not the symptom</div>
+    <div class="arrow">→</div>
+    <div class="step c-green"><b>Guard</b>a regression check</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout tip mt"><b>Write it down as you go.</b> The log is the evidence of method, wrong hypotheses included.</div>
+  <aside class="notes"><p>Every step has a slide. Stress the loop: a test that rules a hypothesis out sends you back to hypothesise, and that is progress, not failure.</p></aside>
 </section>
 
-<section class="slide" id="wrap-up">
+<section class="slide" id="reproduce" data-lo="LO3" data-minutes="2">
+  <div class="kicker">Step 1 · Reproduce</div>
+  <h2>A fault you cannot reproduce on demand cannot be fixed with confidence</h2>
+  <ul class="bullets">
+    <li>Turn the report into <b>one command</b> that shows the wrong output every time</li>
+    <li>Write down what it prints and what it should print</li>
+    <li>If it fails only sometimes, find what differs between runs: the input, the order, the time</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Fixing what you think the reporter meant. Reproduce their exact words first.</div>
+  <aside class="notes"><p>Ask: "The manager says the notes go on for a whole screen. What is your one command?" Leave the answer to the lab.</p></aside>
+</section>
+
+<section class="slide" id="shrink" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Step 2 · Shrink</div>
+  <h2>The smallest failing input points at the fault</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="an invented example: 2,000 rows, wrong mean"><code class="language-python">rows = load("week.csv")        # fails
+rows = rows[:1000]             # still fails?
+rows = rows[:500]              # still fails?
+...
+rows = [{"temp": "9.5"},
+        {"temp": "10.0"}]      # two rows fail</code></pre>
+    <ul class="bullets">
+      <li>Cut the input in half and keep the half that still fails</li>
+      <li>Stop when every row left is needed</li>
+      <li>Two rows that fail tell you more than two thousand</li>
+      <li>The shrunk case becomes your regression check</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The invented example: a maximum computed on text, where "9.5" is greater than "10.0". With two rows the cause is almost visible. This is not one of the lab's defects.</p></aside>
+</section>
+
+<section class="slide" id="halve-input" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Step 3 · Isolate the input</div>
+  <h2>Halving finds one bad item among a thousand in about ten tries</h2>
+  <div class="cols cols-2">
+    <div class="stat center"><div class="big">10</div><div class="lbl">halvings narrow 1,000 items to one (2 to the 10th is 1,024)</div></div>
+    <ul class="bullets">
+      <li>Run on the first half of the files; then on the half of that half that fails</li>
+      <li>Two halves that both fail: the fault needs something they share, or two items together</li>
+      <li>Neither half fails: the fault needs items from both halves, such as an order or a state carried between files</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The third bullet is the subtle one and matters in the lab: a fault that appears only when files run one after another in the same process points at state that survives between calls.</p></aside>
+</section>
+
+<section class="slide" id="halve-code" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Step 3 · Isolate the code</div>
+  <h2>Check the data at the halfway point of the pipeline</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>load</b>rows right?</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>clean</b>rows right?</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>summarise</b>numbers right?</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>format</b>text right?</div>
+  </div>
+  <ul class="bullets mt">
+    <li>Print or assert the value between two stages: right there means the fault is later; wrong means earlier</li>
+    <li>Each check halves the code left to read</li>
+  </ul>
+  <aside class="notes"><p>This is the same halving as for input, applied to the stages. One <code>print(len(rows))</code> between load and clean answers "did a row go missing before cleaning?" in one run.</p></aside>
+</section>
+
+<section class="slide" id="hypothesis-log" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Steps 4 and 5 · Hypothesise and test</div>
+  <h2>Each hypothesis gets one test that could prove it wrong</h2>
+  <table class="t small">
+    <tr><th>Hypothesis</th><th>Test</th><th>Result</th></tr>
+    <tr><td>1. the file has a malformed number</td><td>print the rows near the failure</td><td>ruled out: the cells are well formed</td></tr>
+    <tr><td>2. the comparison works on text</td><td><code>print(type(row["temp"]))</code></td><td>kept: <code>&lt;class 'str'&gt;</code></td></tr>
+  </table>
+  <p class="small mt">Ruling a hypothesis out is progress. Write it in the log, with the test.</p>
+  <aside class="notes"><p>The example continues the invented "9.5 versus 10.0" case. In the lab's log template these are the Hypotheses and Tests fields. Wrong hypotheses stay in the log: they are evidence of method, and the assessment looks for them.</p></aside>
+</section>
+
+<section class="slide" id="regression-check" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Step 6 · Fix, then guard</div>
+  <h2>A regression check fails before the fix and passes after it</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="checks/check_regressions.py (invented example)"><code class="language-python">def check_max_compares_numbers():
+    rows = [{"temp": 9.5}, {"temp": 10.0}]
+    assert highest(rows) == 10.0</code></pre>
+    <ol class="bullets">
+      <li>Write the check from the shrunk case</li>
+      <li>Run it on the unfixed code: it must <b>fail</b></li>
+      <li>Fix the cause</li>
+      <li>Run it again: it must pass, and so must every other check</li>
+    </ol>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> A check written after the fix often passes on the old code too, and then it guards nothing.</div>
+  <aside class="notes"><p>The codebase's checks are plain functions with <code>assert</code>, run by <code>python run_checks.py</code>. Test frameworks and fixtures belong to FND-PRG-104; here one function per defect is enough.</p></aside>
+</section>
+
+<section class="slide" id="traceback-recap" data-lo="LO2 LO3" data-minutes="1">
+  <div class="kicker">Recap from FND-PRG-101</div>
+  <h2>A traceback's last line names the error; the lines above it name the path</h2>
+  <p class="lead">Read it from the bottom: the error type and message, then the last frame in your own code. Session 2.2 goes further.</p>
+  <aside class="notes"><p>One minute: participants need this for the lab and know it from FND-PRG-101. Tomorrow's session 2 covers chained exceptions and the difference between where an error surfaces and where it was made.</p></aside>
+</section>
+
+<section class="slide" id="check-method" data-lo="LO3" data-minutes="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>What is the next step?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">A report of six files prints a wrong total for one house. You can reproduce it with one command. You suspect the cleaning step but have not checked anything yet. What do you do next?</p>
+    <div class="opts">
+      <div class="opt" data-why="Changes code before isolating the fault: if the guess is wrong, you now have two problems and no evidence">Rewrite the cleaning step more carefully, since that is where you suspect the fault</div>
+      <div class="opt" data-why="Guards before you know what to guard: a check of the whole report does not say which stage is wrong">Write a regression check for the whole report before touching anything else</div>
+      <div class="opt" data-ok>Run that house's file alone, printing the rows before and after cleaning</div>
+      <div class="opt" data-why="Moves the problem: the fault may lie in any stage, and a new run of all six files adds nothing you do not know">Run all six files again with more output</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Isolating comes before fixing: one file and one check between two stages tell you whether the suspicion holds.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Then link to the lab: three bug reports, one log entry each.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-4" data-auto="lab" data-lab="1.4" data-minutes="50">
+  <aside class="notes"><p>AI-off. Hand out nothing beyond the bug reports. Walk the room with one question: "What is your current hypothesis, and what test could prove it wrong?" A participant without a hypothesis is guessing; send them back to shrinking.</p><p>The log of this lab is part of the assessed debugging log (30%), with those of labs 2.1 and 2.3. Debrief after the lab only: the defects, their shrunk cases and the model log are in the answer key.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="1">
   <div class="kicker">Day 1 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-coral"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-purple"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
+    <div class="card c-teal"><h4>Predict before you run</h4><p class="small mb0">A name points at an object; trace the arrows, then let the run mark you.</p></div>
+    <div class="card c-coral"><h4>Read with a question</h4><p class="small mb0">From the command to the line, one call at a time, and say it aloud.</p></div>
+    <div class="card c-purple"><h4>Method over hunches</h4><p class="small mb0">Reproduce, shrink, halve, test one hypothesis, fix, and guard it.</p></div>
   </div>
+  <aside class="notes"><p>Ask each table for the one trap of the day they will look for first in code they did not write.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
-  <h2>Day 2: REPLACE: the theme of this unit, in a few words</h2>
-  <p class="lead">REPLACE: what participants prepare before then; unfinished labs can be finished at home</p>
-  <aside class="notes">REPLACE: accounts, installs or reading participants need before the next unit</aside>
+  <h2>Day 2: hunt with method and tools</h2>
+  <p class="lead">Before then, 30 minutes of guided self-study: finish the lab 1.4 log for every defect you reached, write one faded example for a colleague, and read the "Bisect run" section of <code>git help bisect</code>.</p>
+  <aside class="notes"><p>The self-study is in <code>labs/self-study/README.md</code>. Unfinished lab 1.4 can be finished at home; its log counts toward the assessed debugging log. Tomorrow: bisection, tracebacks, the debugger, and the assistants session; then the supervised practical.</p></aside>
 </section>

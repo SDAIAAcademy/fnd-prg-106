@@ -1,0 +1,57 @@
+<article class="lab" data-lab="1.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>In pairs, put given lines of code in order so that each function passes its tests, leaving out the lines that look right but are not. Then read a complete worked example aloud and complete two faded copies of it.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>A partner, and the lab workspace: <code>uv run lab.py start 1.2</code> writes <code>parsons/p1.txt</code> to <code>p4.txt</code>, an empty <code>pN.order</code> for each, and <code>faded.py</code></li>
+    <li>AI policy: <b>off</b>. The tests in each problem file are the only judge</li>
+    <li>Each problem lists lines labelled with letters, with their indentation, and its tests under <code>TESTS</code>. Two lines in each are distractors</li>
+  </ul>
+
+  <div class="step">
+    <h3>p1, then p2, swapping roles <span class="min">12 min</span></h3>
+    <p>One partner, the arranger, writes the letters in order into <code>p1.order</code> (for example <code>C A F</code>). The other, the explainer, says aloud what each line does as it is placed, and stops the arranger at any line they cannot explain. Swap roles for p2.</p>
+  </div>
+
+  <div class="step">
+    <h3>p3 and p4 <span class="min">14 min</span></h3>
+    <p>Same roles, swapped again. For each line you leave out, say which test it would break and why. A distractor that would make the function loop for ever counts as breaking it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check the orders <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run lab.py check 1.2</code></pre>
+    <p>The check assembles your lines and runs the tests. It says which problems pass and the kind of error for the others, never the order. Fix and check again.</p>
+  </div>
+
+  <div class="step">
+    <h3>Faded examples <span class="min">14 min</span></h3>
+    <p>Open <code>faded.py</code>. Example 1 is complete: the explainer reads it aloud, line by line. Example 2 has two blanks (<code>____</code>), example 3 has five. Fill them, then run <code>uv run python faded.py</code> in <code>1.2/</code> until it prints that all examples pass.</p>
+  </div>
+
+  <div class="step">
+    <h3>One distractor that looked right <span class="min">4 min</span></h3>
+    <p>As a pair, name the distractor that fooled you longest and the test that caught it. Your trainer collects one from each pair.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write a Parsons problem for your partner from <code>clean_rows</code> in the report codebase (lab 1.3 has it), with two distractors of your own and tests that catch both.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>In p2, which test tells <code>&gt;</code> from <code>&gt;=</code>, and which one catches a wrong start value of <code>inside</code>?</li>
+    <li>In p4, why is <code>if v:</code> wrong when <code>if v is not None:</code> is right?</li>
+    <li>What did explaining aloud catch that the tests did not?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Orders and the reason each distractor fails: <code>labs/solutions/answer_key.md</code>. The solution script proves that putting each distractor in place of its twin fails at least one test. In p3, the distractor <code>kept = rows</code> appends to the list being looped over, so the function never ends: the check stops it after ten seconds and reports that it never finished, which is a good debrief point about aliasing.</p>
+    <p>Watch the pairs, not the screens: the explainer should be talking. If one partner does both roles, swap them.</p>
+  </details>
+</article>

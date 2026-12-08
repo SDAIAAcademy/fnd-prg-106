@@ -224,12 +224,12 @@
           "lab": {
             "id": "1.4",
             "title": "Seeded-bug hunt in a synthetic sensor-data codebase",
-            "summary": "Three bug reports on the report codebase, each traced to its defect, fixed, guarded by a regression check and logged",
+            "summary": "Three bug reports traced to their defects, each fixed, guarded by a regression check and logged",
             "minutes": 50,
             "href": "D1_4_seeded_bug_hunt.html",
             "steps": [
               {
-                "text": "Read the three bug reports and reproduce each with one command",
+                "text": "Read the three reports; reproduce each with one command",
                 "minutes": 8
               },
               {
@@ -237,19 +237,19 @@
                 "minutes": 8
               },
               {
-                "text": "Hypothesise and test by halving input and code; log every test",
+                "text": "Hypothesise and test by halving input and code; log each test",
                 "minutes": 16
               },
               {
-                "text": "Write a regression check per defect, see it fail, then fix",
+                "text": "A regression check per defect: see it fail, then fix",
                 "minutes": 12
               },
               {
-                "text": "Run all checks and the day's report, complete the log, check the lab",
+                "text": "Run all checks, finish the log, check the lab",
                 "minutes": 6
               }
             ],
-            "stretch": "Find which of the six files, each run alone, show none of the defects, and say what that means for testing on one file"
+            "stretch": "Run each file alone: which defect shows in every file, which in one only?"
           }
         }
       ],
@@ -319,7 +319,7 @@
           "lab": {
             "id": "2.2",
             "title": "Ten error reports",
-            "summary": "Addition: ten real error reports from a cleaning script, each traced to its file, line and cause",
+            "summary": "Addition: ten error reports from a cleaning script, each traced to its file, line and cause",
             "minutes": 40,
             "href": "D2_2_ten_reports.html",
             "steps": [

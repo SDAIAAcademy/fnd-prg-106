@@ -1,0 +1,22 @@
+# Parsons 2: hot spells, the number of separate runs of readings above a temperature limit
+# A run ends at a reading that is not above the limit, or at a missing reading (None).
+# Put the lines you need in order, as letters, in p2.order. Two lines are distractors.
+A:             inside = False
+B: def hot_spells(temps, limit=30.0):
+C:     inside = False
+D:             if not inside:
+E:         if t is not None and t >= limit:
+F:     return spells
+G:     for t in temps:
+H:                 spells += 1
+I:         else:
+J:     spells = 0
+K:             inside = True
+L:         if t is not None and t > limit:
+M:     inside = True
+TESTS
+assert hot_spells([25.0, 31.0, 32.0, 20.0, 33.0]) == 2
+assert hot_spells([31.0, 20.0]) == 1
+assert hot_spells([30.0, 30.0, 29.0]) == 0
+assert hot_spells([31.0, None, 31.0]) == 2
+assert hot_spells([]) == 0

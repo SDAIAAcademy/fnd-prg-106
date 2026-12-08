@@ -1,0 +1,5 @@
+# The call path of the "irrigation water" line, from the command to the function that works out the litres.
+# One step per line, as file:function, starting at the function the command runs first.
+# For example, a path through two files would read:
+#   ghreport/somefile.py:first_function
+#   ghreport/otherfile.py:second_function

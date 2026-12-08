@@ -1,0 +1,25 @@
+Report R05
+
+Command, run in the analyst's folder:
+
+    python clean_export.py export/GH-E_2026-10-14.csv clean/GH-E_2026-10-14.csv
+
+First lines of export/GH-E_2026-10-14.csv (a byte that is not UTF-8 is shown as \x..):
+
+    time,house,logger,temp_c,rh_pct,moisture_pct,water_count
+    2026-10-14T00:00:00+03:00,GH-E,LG-E,17.4,82.6,39.7,5126
+    2026-10-14T00:15:00+03:00,GH-E,LG-E,17.0,81.0,39.5,5126
+    2026-10-14T00:30:00+03:00,GH-E,LG-E,16.4,84.0,39.1,5126
+    2026-10-14T00:45:00+03:00,GH-E,LG-E,16.1,84.2,38.9,5127
+
+What the terminal showed:
+
+    Traceback (most recent call last):
+      File "clean_export.py", line 67, in <module>
+        main(sys.argv)
+      File "clean_export.py", line 56, in main
+        check_row(row)
+      File "clean_export.py", line 26, in check_row
+        assert rh is None or 0 <= rh <= 100, f"humidity {rh} at {row['time']}"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    AssertionError: humidity 104.0 at 2026-10-14T01:00:00+03:00

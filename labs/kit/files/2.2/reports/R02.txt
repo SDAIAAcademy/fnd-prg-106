@@ -1,0 +1,20 @@
+Report R02
+
+Command, run in the analyst's folder:
+
+    python clean_export.py export/GH-B_2026-10-14.csv clean/GH-B_2026-10-14.csv
+
+export/GH-B_2026-10-14.csv is 0 bytes long.
+
+What the terminal showed:
+
+    Traceback (most recent call last):
+      File "clean_export.py", line 67, in <module>
+        main(sys.argv)
+      File "clean_export.py", line 54, in main
+        rows = read_export(source)
+               ^^^^^^^^^^^^^^^^^^^
+      File "clean_export.py", line 14, in read_export
+        missing = [c for c in NEEDED if c not in reader.fieldnames]
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    TypeError: argument of type 'NoneType' is not iterable

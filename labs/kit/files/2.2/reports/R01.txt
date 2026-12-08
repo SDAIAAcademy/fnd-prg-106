@@ -1,0 +1,22 @@
+Report R01
+
+Command, run in the analyst's folder:
+
+    python clean_export.py exports/GH-A_2026-10-14.csv clean/GH-A_2026-10-14.csv
+
+The folder holds export/ and clean/; export/ holds:
+
+    GH-A_2026-10-14.csv
+
+What the terminal showed:
+
+    Traceback (most recent call last):
+      File "clean_export.py", line 67, in <module>
+        main(sys.argv)
+      File "clean_export.py", line 54, in main
+        rows = read_export(source)
+               ^^^^^^^^^^^^^^^^^^^
+      File "clean_export.py", line 12, in read_export
+        with open(path, newline="", encoding="utf-8") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    FileNotFoundError: [Errno 2] No such file or directory: 'exports/GH-A_2026-10-14.csv'

@@ -1,141 +1,462 @@
-<section class="slide title" id="title" data-auto="title">
-  <aside class="notes">REPLACE: welcome; introduce yourself; one question to the room that calibrates the pace; the rhythm of the day</aside>
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>Welcome back. Ask: "Who finished the lab 1.4 log at home, and who found a hypothesis they had ruled out was worth keeping?" Two answers are enough.</p><p>The rhythm of Day 2: four sessions of 60 minutes, each about 20 minutes of slides and demonstration, then a 40-minute lab. After session 4 comes the supervised practical. Breaks are yours: press B.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
 
-<!-- Session 1 -->
-
-<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
-
-<section class="slide" id="s1-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+<section class="slide" id="review-day1" data-lo="LO1 LO3" data-minutes="2">
+  <div class="kicker">Review of Day 1</div>
+  <h2>Which step of the method comes next?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">You have one command that shows a wrong maximum temperature for one house, and you have shrunk the input to three hand-made rows that still show it. What do you do next?</p>
+    <div class="opts">
+      <div class="opt" data-why="Guards before the cause is known: a check written now cannot say which line it guards">Write the regression check and move on</div>
+      <div class="opt" data-why="Starts again from a larger input, throwing away the shrunk case you just earned">Run the six full files again, this time with more prints</div>
+      <div class="opt" data-ok>State one hypothesis and the test that could prove it wrong</div>
+      <div class="opt" data-why="Fixes by guessing: a rewrite may hide the fault without explaining it">Rewrite the maximum function from scratch, more carefully this time</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> After reproducing and shrinking comes a hypothesis with a test; the fix and its check follow once the test keeps the hypothesis.</div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Answer: C. Use it to recall the six steps of the method on the wall. Then name today's tools: they make the testing step faster, they do not replace the method.</p></aside>
 </section>
 
-<section class="slide" id="s1-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
+
+<section class="slide" id="when-it-worked-before" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Bisecting history</div>
+  <h2>When it worked before, the history can find the change that broke it</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>You need one <b>good</b> version and one <b>bad</b> one</li>
+      <li>Test the commit halfway between them; keep the half that holds the change</li>
+      <li>Repeat until one commit is left: the <b>first bad commit</b></li>
+      <li>Then read only that commit's diff</li>
+    </ul>
+    <div class="stat center"><div class="big">7</div><div class="lbl">tests are enough for 100 commits (2 to the 7th is 128)</div></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>The same halving as Day 1, applied to time instead of input. The cost grows with the logarithm of the number of commits, so a long history is not an obstacle.</p></aside>
+</section>
+
+<section class="slide" id="probe-exit-codes" data-lo="LO3" data-minutes="3">
+  <div class="kicker">The probe</div>
+  <h2>A probe is a small program that answers good or bad by its exit code</h2>
+  <table class="t small">
+    <tr><th>Exit code</th><th>git bisect run reads it as</th></tr>
+    <tr><td><code>0</code></td><td>good: the fault is not here</td></tr>
+    <tr><td><code>1</code> to <code>127</code>, except 125</td><td>bad: the fault is here</td></tr>
+    <tr class="hl"><td><code>125</code></td><td>cannot test this commit: skip it</td></tr>
+  </table>
+  <p class="small mt">A probe tests one thing: the symptom in the bug report. Try it on the good end and the bad end before you trust it.</p>
+  <aside class="notes"><p>Show <code>git help bisect</code>, section "Bisect run". Code 125 matters when an old commit cannot even run the probe, for example before a file existed. Sources: git-scm.com, git-bisect.</p></aside>
+</section>
+
+<section class="slide" id="bisect-run" data-lo="LO3" data-minutes="3">
+  <div class="kicker">The commands</div>
+  <h2>Four commands run the whole search</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">git bisect start &lt;bad&gt; &lt;good&gt;        # for example: main v2.0
+git bisect run python ../probe.py      # Git checks out, runs, marks, repeats
+git bisect log                         # what was tested, and the verdicts
+git bisect reset                       # back to where you started</code></pre>
+  <div class="callout warn mt"><b>What goes wrong.</b> Forgetting <code>git bisect reset</code>: you stay on an old commit and later edits land in the wrong place. Run <code>git status</code> when in doubt.</div>
+  <aside class="notes"><p>Demonstrate on any repository of your own with a deliberate change, not on the lab's history. Keep the probe outside the repository, or untracked, so that checking out old commits does not remove it.</p></aside>
+</section>
+
+<section class="slide" id="bisect-by-hand" data-lo="LO3" data-minutes="2">
+  <div class="kicker">Without bisect</div>
+  <h2>Tagged versions let you search by hand</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>v1.0</b>good</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>v1.1</b>good</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>v1.2</b>bad</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>v1.3</b>bad</div>
+  </div>
+  <p class="small mt">The change lies between v1.1 and v1.2. List those commits with <code>git log --oneline v1.1..v1.2</code> and halve them with <code>git checkout &lt;id&gt;</code>. Finish with <code>git checkout main</code>.</p>
+  <aside class="notes"><p>The entry names both tools: git bisect, and a manual search over tagged versions. The manual one also works without Git, over folders of released versions.</p></aside>
+</section>
+
+<section class="slide" id="probe-behaviour" data-lo="LO3" data-minutes="2">
+  <div class="kicker">A probe that lies</div>
+  <h2>Test the symptom, not the whole output</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Fragile</h4><p class="small mb0">"The report's text equals last month's." Any harmless change, such as a new line or another number format, marks a commit bad.</p></div>
+    <div class="card c-teal"><h4>Sound</h4><p class="small mb0">"The count the bug report is about equals what the good version printed." Only the change you are hunting marks a commit bad.</p></div>
+  </div>
+  <aside class="notes"><p>A fragile probe makes bisect blame an innocent commit with complete confidence. Ask the room what else changed between their good and bad versions that a text comparison would catch. Leave the lab's own trap to the lab.</p></aside>
+</section>
+
+<section class="slide" id="read-the-diff" data-lo="LO3" data-minutes="1">
+  <div class="kicker">After the search</div>
+  <h2>Read the first bad commit's diff, and ask why the checks missed it</h2>
+  <p class="lead">Bisection finds the change, not the reason. The diff of one commit is short; the question "which check should have caught this?" gives you the regression check.</p>
+  <aside class="notes"><p>In the lab the existing checks pass at every commit. The debrief question is what they did not test.</p></aside>
+</section>
+
+<section class="slide" id="check-bisect" data-lo="LO3" data-minutes="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>What did the bisect find?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">You run <code>git bisect start main v2.0</code>, then <code>git bisect run</code> with a probe that exits 1 when the monthly total differs from v2.0's. It names commit K, whose only change is the number of decimals printed. What is the most likely explanation?</p>
+    <div class="opts">
+      <div class="opt" data-why="Trusts the tool over the probe: bisect only reports what the probe told it">Commit K really broke the total</div>
+      <div class="opt" data-ok>The probe compares text, so a format change looks like a fault</div>
+      <div class="opt" data-why="Blames the search: halving cannot skip the first bad commit when the probe is right">Bisect skipped the real commit while halving the range of commits</div>
+      <div class="opt" data-why="v2.0 was tested as good by your own run; the problem is what good and bad mean in the probe">v2.0 must have been bad as well, so the search started wrong</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Bisect is exactly as good as its probe: a probe that reacts to the format finds the format change.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. This is the trap of the lab in another shape; do not tell them which commit in the lab changes the format.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-2-1" data-auto="lab" data-lab="2.1" data-minutes="40">
+  <aside class="notes"><p>AI-off. Every Git command is on the lab page; FND-PRG-102 is not a prerequisite. The history is replayed by the lab tool with a role as author and fixed dates, so commit ids match across the room: you can compare answers by id.</p><p>Debrief: the first bad commit, the number of tests, and why the three existing checks pass at every commit. The answer key has the details.</p></aside>
 </section>
 
 <!-- Session 2 -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="s2-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+<section class="slide" id="bottom-up" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Reading a traceback</div>
+  <h2>Read a traceback from the bottom up</h2>
+  <div class="flow">
+    <div class="step c-coral"><b>1 · Last line</b>the error type and its message</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>2 · Last frame</b>the line that raised it</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>3 · Your last frame</b>the deepest line in your own code</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>4 · Up the path</b>who called it, with what</div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <p class="small mt">"Most recent call last": the top frame is where the program started, the bottom one where it stopped.</p>
+  <aside class="notes"><p>A traceback is the call path from yesterday's session 3, written by Python at the moment of failure. Frames from the standard library (csv.py, codecs) show where the error was raised, rarely where it was made.</p><p>Sources: docs.python.org, traceback.</p></aside>
 </section>
 
-<section class="slide" id="s2-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="surfaced-vs-made" data-lo="LO2" data-minutes="3">
+  <div class="kicker">The central idea</div>
+  <h2>The line where an error surfaces is often not the line that made it</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="python m2.py (Python 3.12, paths shortened)"><code>  File "m2.py", line 7, in house_mean
+    return average(mine)
+  File "m2.py", line 2, in average
+    return sum(values) / len(values)
+ZeroDivisionError: division by zero</code></pre>
+    <ul class="bullets">
+      <li>Surfaced: line 2, a division by zero</li>
+      <li>Made: line 6 filtered on <code>"h2"</code>, but the houses are written <code>"H2"</code>, so <code>mine</code> was empty</li>
+      <li>Ask: <b>what value was wrong, and where did it come from?</b></li>
+    </ul>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>This is real output of a ten-line invented script run with Python 3.12; the slide shows its last frames. Walk the room through: the division is correct code; the empty list is the fault; the guard is a design choice.</p></aside>
+</section>
+
+<section class="slide" id="chained" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Two errors in one report</div>
+  <h2>A chained traceback prints the cause first, then the error that wrapped it</h2>
+  <pre class="code s" data-file="python meters.py (Python 3.12, paths shortened)"><code>  File "meters.py", line 2, in per_day
+    return [int(r) for r in readings]
+ValueError: invalid literal for int() with base 10: '1O'
+
+The above exception was the direct cause of the following exception:
+
+  File "meters.py", line 13, in summary
+    raise RuntimeError(f"bad reading in {house}") from err
+RuntimeError: bad reading in H2</code></pre>
+  <p class="small mt">The cause: a letter O typed for a zero. The wrapper adds the house. Read both, cause first.</p>
+  <aside class="notes"><p>Real output, shortened to the last frame of each part. <code>raise ... from err</code> keeps the original error. Without <code>from</code>, the line reads "During handling of the above exception, another exception occurred", which usually means a bug in the handler itself.</p></aside>
+</section>
+
+<section class="slide" id="assertion-messages" data-lo="LO2" data-minutes="2">
+  <div class="kicker">Failing assertions</div>
+  <h2>A failing assertion says what was believed and what was found</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="example"><code class="language-python">assert 0 &lt;= rh &lt;= 100, f"humidity {rh} at {time}"</code></pre>
+    <ul class="bullets">
+      <li>The condition is the author's belief about the data</li>
+      <li>The message prints the value that broke it</li>
+      <li>The line is where it was <b>checked</b>, not where the value was made</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>An assertion with no message prints only <code>AssertionError</code>; always add the value. Sources: docs.python.org, the assert statement.</p></aside>
+</section>
+
+<section class="slide" id="error-types" data-lo="LO2" data-minutes="3">
+  <div class="kicker">What the type suggests</div>
+  <h2>The error type is a first hint, not a verdict</h2>
+  <table class="t small">
+    <tr><th>Type</th><th>Often means</th><th>Ask</th></tr>
+    <tr><td><code>FileNotFoundError</code></td><td>a path, typed or built</td><td>from which folder was it run?</td></tr>
+    <tr><td><code>KeyError</code>, <code>IndexError</code></td><td>data of another shape than expected</td><td>which row or column is missing?</td></tr>
+    <tr><td><code>ValueError</code></td><td>a value that cannot be converted</td><td>which cell, in which row?</td></tr>
+    <tr><td><code>TypeError</code> with None</td><td>a missing value got far</td><td>where did None come in?</td></tr>
+    <tr class="hl"><td><code>UnicodeDecodeError</code></td><td>a file in another encoding</td><td>which byte, and who wrote the file?</td></tr>
+  </table>
+  <aside class="notes"><p>Use the table as a list of questions, not answers. In the lab, one error surfaces on a line far from the bad byte, because the reader reads ahead in blocks.</p></aside>
+</section>
+
+<section class="slide" id="name-the-fault" data-lo="LO2" data-minutes="3">
+  <div class="kicker">What to write down</div>
+  <h2>Name three things for every report: the file, the line, the cause</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>The file</h4><p class="small mb0">The code, the input file, or the command that was typed.</p></div>
+    <div class="card c-cyan"><h4>The line</h4><p class="small mb0">Where the fault was made: a line of code, or a row of the input.</p></div>
+    <div class="card c-coral"><h4>The cause</h4><p class="small mb0">In a few words a colleague could act on.</p></div>
+  </div>
+  <p class="small mt">"ValueError on line 21" is a symptom. "The export writes n/a for a missing temperature" is a cause.</p>
+  <aside class="notes"><p>This is the format of the lab's answers file and of the outcome's evidence: the faulty line and the cause for seven of ten.</p></aside>
+</section>
+
+<section class="slide" id="check-traceback" data-lo="LO2" data-minutes="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where was the fault made?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">A traceback ends: <code>File "fees.py", line 40, in total</code>, <code>return price * qty</code>, <code>TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'</code>. The frame above is line 12, <code>total(lookup_price(code), 3)</code>. Where do you look first?</p>
+    <div class="opts">
+      <div class="opt" data-why="Treats the line that surfaced the error as its cause: the multiplication is right for real prices">Line 40: the multiplication must handle None</div>
+      <div class="opt" data-why="Reads the error as a type problem of qty, but the message says the None is on the left, the price">The value 3, which should be a float</div>
+      <div class="opt" data-why="Starts at the top frame by habit: the start of the program is far from the fault">The first frame of the traceback, the module's start</div>
+      <div class="opt" data-ok>lookup_price, which returned None for that code</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The None was made where the price was looked up; line 40 only surfaced it.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. If many pick A, ask: "If you add a None check at line 40, what does the bill say for that code?" A silent zero is worse than the error.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2" data-minutes="40">
+  <aside class="notes"><p>An addition to the entry's lab list, for the outcome on tracebacks (ten error reports from a cleaning script, seven of ten). AI-off and nothing to run: the reports are all they get. The reports are real output made with Python 3.12.</p><p>Debrief R04, R09 and R10 together: a chain, a byte far from the failing line, and an assertion that only noticed. The answer key lists all ten.</p></aside>
 </section>
 
 <!-- Session 3 -->
 
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
 
-<section class="slide" id="s3-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="pdb-start" data-lo="LO4" data-minutes="3">
+  <div class="kicker">A step debugger</div>
+  <h2>A debugger stops the program so you can look at its state</h2>
   <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <pre class="code" data-file="terminal"><code class="language-bash">python -m pdb -m invoices march
+python -m pdb tool.py input.csv</code></pre>
+    <table class="t small">
+      <tr><th>Command</th><th>Does</th></tr>
+      <tr><td><code>b file.py:42</code></td><td>breakpoint at a line</td></tr>
+      <tr><td><code>c</code></td><td>run to the next breakpoint</td></tr>
+      <tr><td><code>n</code> / <code>s</code></td><td>next line / step into a call</td></tr>
+      <tr><td><code>p expr</code></td><td>print a value</td></tr>
+      <tr><td><code>w</code> / <code>up</code></td><td>call stack / the caller's frame</td></tr>
+      <tr><td><code>q</code></td><td>quit</td></tr>
+    </table>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>pdb comes with Python. The debuggers in VS Code and Thonny do the same with clicks; the course records pdb sessions because they are text and look the same on every machine. Sources: docs.python.org, pdb.</p></aside>
 </section>
 
-<section class="slide" id="s3-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="conditional-breakpoint" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Stop only where it matters</div>
+  <h2>A conditional breakpoint stops at one iteration out of thousands</h2>
+  <pre class="code" data-file="(Pdb)"><code>b fees.py:38, qty &lt; 0
+c
+p code, qty, price
+w</code></pre>
+  <ul class="bullets mt">
+    <li>The condition is any Python expression, evaluated at that line each time</li>
+    <li>Choose a condition that is true only where the state goes wrong</li>
+    <li>Then print the neighbours: the row before, the row after, the index</li>
+  </ul>
+  <aside class="notes"><p>Show the difference live on a loop of a few thousand items of your own: a plain breakpoint needs thousands of <code>c</code>; the conditional one stops once.</p></aside>
+</section>
+
+<section class="slide" id="breakpoint-builtin" data-lo="LO4" data-minutes="2">
+  <div class="kicker">From inside the code</div>
+  <h2>breakpoint() opens the debugger exactly where you put it</h2>
+  <pre class="code" data-file="example"><code class="language-python">for line in lines:
+    amount = line["qty"] * line["price"]
+    if amount &gt; 500:
+        breakpoint()      # pdb starts here, with every local name
+    total += amount</code></pre>
+  <p class="small mt">Remove it before you commit. Setting the environment variable <code>PYTHONBREAKPOINT=0</code> turns every <code>breakpoint()</code> off.</p>
+  <aside class="notes"><p>Sources: docs.python.org, breakpoint and sys.breakpointhook. Some teams block commits that contain <code>breakpoint()</code>; that is a hook, not a rule of Python.</p></aside>
+</section>
+
+<section class="slide" id="step-next-up" data-lo="LO4" data-minutes="2">
+  <div class="kicker">Moving around</div>
+  <h2>Next stays in the function; step goes into calls; up looks at the caller</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>n</h4><p class="small mb0">Runs the current line, calls included, and stops at the next line of the same function.</p></div>
+    <div class="card c-cyan"><h4>s</h4><p class="small mb0">Stops inside the first function the current line calls.</p></div>
+    <div class="card c-purple"><h4>up, down</h4><p class="small mb0">Move between frames to read the caller's names, without running anything.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>The usual beginner's loss of time is stepping into library code with <code>s</code>. Use <code>n</code> by default and <code>s</code> only on a call you suspect.</p></aside>
+</section>
+
+<section class="slide" id="assertions-beliefs" data-lo="LO4 LO3" data-minutes="2">
+  <div class="kicker">Assertions</div>
+  <h2>An assertion turns a belief about the state into a check that runs every time</h2>
+  <pre class="code" data-file="example"><code class="language-python">codes = [line["code"] for line in lines]
+assert len(codes) == len(set(codes)), "an invoice line appears twice"</code></pre>
+  <p class="small mt">Write one where your hypothesis says the state goes wrong: if it fires, you learn where; if it never fires, the hypothesis is ruled out.</p>
+  <aside class="notes"><p>The invoices example continues: the belief is that each line is counted once. Assertions are for beliefs about the program, not for checking user input: <code>python -O</code> removes them. Sources: docs.python.org, the assert statement.</p></aside>
+</section>
+
+<section class="slide" id="targeted-logging" data-lo="LO4" data-minutes="2">
+  <div class="kicker">Targeted logging</div>
+  <h2>Log one suspicious value, not everything</h2>
+  <pre class="code" data-file="example"><code class="language-python">import logging
+log = logging.getLogger(__name__)
+
+if amount &gt; 500 or line["qty"] &lt; 0:
+    log.debug("line %s qty %d price %.2f", line["code"], line["qty"], line["price"])</code></pre>
+  <ul class="bullets mt">
+    <li>Turned on with <code>logging.basicConfig(level=logging.DEBUG)</code>, off by default</li>
+    <li>Works where you cannot attach a debugger: a scheduled job, a colleague's machine</li>
+  </ul>
+  <aside class="notes"><p>Contrast with a print in every iteration: thousands of lines that nobody reads. One condition, one line. Sources: docs.python.org, logging.</p></aside>
+</section>
+
+<section class="slide" id="choose-the-tool" data-lo="LO4" data-minutes="2">
+  <div class="kicker">Which tool when</div>
+  <h2>Choose the tool by what you need to see</h2>
+  <table class="t small">
+    <tr><th>You need</th><th>Use</th></tr>
+    <tr><td>to look around at one moment, with names you did not plan to print</td><td>a breakpoint, conditional if the moment is rare</td></tr>
+    <tr><td>to watch one value over a whole run, or on another machine</td><td>a targeted log line</td></tr>
+    <tr class="hl"><td>to be told whenever a belief is broken, now and later</td><td>an assertion, then a regression check</td></tr>
+  </table>
+  <aside class="notes"><p>Lab 2.3 asks for the breakpoint first, then a log line in the stretch: participants compare them on the same fault.</p></aside>
+</section>
+
+<section class="slide" id="check-debugger" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which breakpoint?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">A monthly total over 3,000 rows is too high on one file only. The total is built at line 25, <code>total += amount</code>, and no single amount should exceed 500. Which pdb command gets you to the faulty row fastest?</p>
+    <div class="opts">
+      <div class="opt" data-ok>b invoices.py:25, amount &gt; 500</div>
+      <div class="opt" data-why="Stops at every one of the 3,000 rows: correct but far too slow">b invoices.py:25</div>
+      <div class="opt" data-why="Stops after the damage is done: the total is already wrong and the row is gone">b at the return of the total</div>
+      <div class="opt" data-why="Steps through every line from the start, including the loading of all rows">s, repeated from the first line</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The condition is true only at the suspicious rows, so pdb stops exactly where the total grows wrongly.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Then ask what to print once there: the amount, the row's index and its neighbours.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3" data-minutes="40">
+  <aside class="notes"><p>AI-off. The recorded session (<code>uv run lab.py record 2.3</code>) is the LO4 evidence: it replays the participant's pdb commands and writes a transcript with no machine paths. Walk the room and ask which condition they chose and why.</p><p>Common detour: deleting the wrap branch, which fixes this file and breaks another; the codebase's own checks catch it. Debrief with the values at the breakpoint from the answer key.</p></aside>
 </section>
 
 <!-- Session 4 -->
 
-<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1"></section>
 
-<section class="slide" id="s4-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="trial-high-school" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Evidence 1 · a field trial</div>
+  <h2>Practice with an unrestricted assistant raised practice scores and lowered exam scores</h2>
+  <div class="bars">
+    <div class="row"><span>Practice, unrestricted assistant</span><div class="bar c-teal" style="--w:48%"></div><span class="val">+48%</span></div>
+    <div class="row"><span>Practice, guarded tutor</span><div class="bar c-cyan" style="--w:100%"></div><span class="val">+127%</span></div>
+    <div class="row"><span>Exam without it, unrestricted</span><div class="bar c-coral" style="--w:17%"></div><span class="val">-17%</span></div>
+  </div>
+  <p class="small mt">Nearly a thousand high-school mathematics students in one school; changes relative to a control group without access. The guarded tutor's exam effect was not distinguishable from the control's.</p>
+  <aside class="notes"><p>Bastani and others, PNAS 2025, a randomised trial in one high school, in the 2023 to 2024 school year. The authors name the mechanism: students used the unrestricted assistant as a crutch, asking for and copying solutions. The guarded tutor gave hints, not answers, and removed most of the harm. Mathematics, not programming: say so.</p><p>Refresh: re-check these figures when the course is revised. Sources: PMC full text of the PNAS article.</p></aside>
+</section>
+
+<section class="slide" id="trial-coding-skills" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Evidence 2 · a coding trial</div>
+  <h2>Developers who learnt a new library with an assistant understood it less</h2>
   <div class="cols cols-2">
+    <div class="stat center"><div class="big">50% vs 67%</div><div class="lbl">quiz scores, with and without the assistant</div></div>
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li>52 mostly junior developers, randomised; a short task, then a quiz</li>
+      <li>The <b>largest gap was on debugging</b> questions</li>
+      <li>The assistant group finished about two minutes faster, a difference that was not statistically significant</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Shen and Tamkin, 2026, arXiv 2601.20245, and the research post on the same trial. Small sample, one library, short task: the authors call it an early step. The figures on the slide are as reported in the post.</p><p>Refresh: re-check when the course is revised. Sources: the arXiv record and the research post.</p></aside>
 </section>
 
-<section class="slide" id="s4-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="patterns-keep-erode" data-lo="LO5" data-minutes="3">
+  <div class="kicker">How it was used mattered</div>
+  <h2>Asking for explanations kept the skill; handing over the work eroded it</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Keeps the skill</h4><p class="small mb0">Conceptual questions only; asking for code with an explanation; generating code, then checking your own understanding of it.</p></div>
+    <div class="card c-coral"><h4>Erodes it</h4><p class="small mb0">Delegating the code; asking a question or two, then delegating the rest; asking the assistant to debug or verify for you.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <p class="small mt">In the coding trial, the delegating patterns averaged below 40% on the quiz; the patterns on the left averaged 65% or higher.</p>
+  <aside class="notes"><p>These are the trial's own groups, each small (2 to 7 people): associations, not proven causes. The point for practice: the learner who keeps the hypothesis and the test keeps the skill. Sources: the research post.</p></aside>
 </section>
 
-<section class="slide" id="wrap-up">
+<section class="slide" id="hint-only-tutor" data-lo="LO5" data-minutes="2">
+  <div class="kicker">A tutor, not a solver</div>
+  <h2>A hint-only tutor answers your question with a question</h2>
+  <div class="chat">
+    <div class="msg user"><span class="who">Learner</span>The water total of one house is far too high. Can you write the fix?</div>
+    <div class="msg ai good"><span class="who">Tutor</span>I will not write the fix. Tell me your current hypothesis and the test that would prove it wrong.</div>
+  </div>
+  <p class="small mt">The lab's tutor is a scripted stand-in that works without a network. A hosted assistant can play the same part with the course's instruction pasted first.</p>
+  <aside class="notes"><p>This exchange is the scripted stand-in's real behaviour (<code>uv run lab.py tutor</code>). A hosted assistant may be used only if your organisation allows it, and only with the course's synthetic material.</p></aside>
+</section>
+
+<section class="slide" id="verify-a-fix" data-lo="LO5 LO3" data-minutes="3">
+  <div class="kicker">Before you accept a fix</div>
+  <h2>A plausible result is not a verified fix</h2>
+  <ol class="bullets">
+    <li>Reproduce the original fault, so you know what "fixed" will look like</li>
+    <li>Run the <b>existing checks</b>: a fix can break what used to work</li>
+    <li>Add a regression check that <b>failed before</b> the fix</li>
+    <li>Read the diff and say why it fixes the cause, in your own words</li>
+  </ol>
+  <div class="callout warn mt"><b>What goes wrong.</b> A suggested check that passes proves little if it was written to fit the suggested fix.</div>
+  <aside class="notes"><p>In the lab, <code>verify_t3.py</code> tries an assistant's suggestion on a copy. Do not say what it breaks: participants find out.</p></aside>
+</section>
+
+<section class="slide" id="accountability" data-lo="LO5" data-minutes="2">
+  <div class="kicker">Responsible use</div>
+  <h2>You are accountable for any fix you accept, whoever suggested it</h2>
+  <ul class="bullets">
+    <li>The growing manager acts on the figure, not on who wrote the line</li>
+    <li>"The assistant said so" is not evidence; your checks and your log are</li>
+    <li>Paste only public or synthetic material into a hosted assistant; never data that is not public</li>
+  </ul>
+  <aside class="notes"><p>Tie this to the course's responsible-use statement: accountability for any accepted fix, including one an assistant suggested. All code and data in the course are synthetic, so the lab's material may be pasted; at work, follow your organisation's rules on what may enter a hosted tool.</p></aside>
+</section>
+
+<section class="slide" id="check-assistant-use" data-lo="LO5" data-minutes="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which request keeps the skill?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">After twenty minutes alone on a wrong maximum, a learner writes to an assistant. Which message keeps the debugging with the learner?</p>
+    <div class="opts">
+      <div class="opt" data-why="Hands over the hypothesis, the test and the fix at once">Here is the whole module and its error message: find the bug and fix it</div>
+      <div class="opt" data-why="Delegates the guard: the learner never sees the check fail on the old code">Write me a test that proves my fix works</div>
+      <div class="opt" data-ok>I think values are compared as text: how does max() order strings?</div>
+      <div class="opt" data-why="Delegates the verification itself, the step that makes the learner accountable">Is my fix correct? Just answer yes or no, no need for reasons</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> It brings the learner's own hypothesis and asks for an explanation; testing and fixing stay with the learner.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Note the answer to the question itself: strings are compared character by character, so <code>max("9.5", "10.0")</code> is <code>"9.5"</code>, the Day 1 example.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4" data-minutes="40">
+  <aside class="notes"><p>An addition to the entry's lab list, for the outcome on assistants. AI policy: the first step is unaided; only then the tutor, the scripted stand-in or a hosted assistant your organisation allows, with TUTOR.md first. The transcripts were written for the course and name no product.</p><p>Debrief the classification (three of four is the outcome's bar) and what <code>verify_t3.py</code> showed. The answer key has the reference.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="1">
   <div class="kicker">Day 2 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-coral"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-purple"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
+    <div class="card c-teal"><h4>Halve, everywhere</h4><p class="small mb0">Input, code and history: each test halves what is left to search.</p></div>
+    <div class="card c-coral"><h4>Surfaced is not made</h4><p class="small mb0">Read the traceback from the bottom, then ask where the bad value came from.</p></div>
+    <div class="card c-purple"><h4>Own the fix</h4><p class="small mb0">Attempt alone first; ask for explanations, not answers; verify before you accept.</p></div>
   </div>
+  <aside class="notes"><p>Ask each participant to write one habit they will keep on a card, before the practical starts.</p></aside>
 </section>
 
-<section class="slide dark" id="thanks" data-label="Thank you">
-  <div class="kicker">SDAIA Academy</div>
-  <h1>Thank you</h1>
-  <p class="lead">Code Reading and Debugging without Assistance</p>
+<section class="slide dark" id="next" data-label="Next">
+  <div class="kicker">Next</div>
+  <h2>The supervised practical</h2>
+  <p class="lead">Two hours on lab machines with assistants blocked: trace three programs, then find and fix two seeded defects with a log and a regression check each. Hand in your debugging log from the labs at the start.</p>
+  <aside class="notes"><p>Give a short break, then switch to the practical deck. Check that every participant's log of labs 1.4, 2.1 and 2.3 is saved: it is 30% of the assessment.</p></aside>
 </section>

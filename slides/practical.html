@@ -19,9 +19,9 @@
   <ol class="bullets">
     <li>Part A: your three predictions, on the paper</li>
     <li>Part B: the codebase folder with your fixes, your regression checks and its <code>DEBUG_LOG.md</code></li>
-    <li>Your debugging log from the labs (1.4, 2.1 and 2.3), handed in now, before Part A</li>
+    <li>Your debugging log from the labs (1.4, 2.1 and 2.3): the copies your trainer took at the end of those sessions</li>
   </ol>
-  <aside class="notes"><p>Collect the lab logs first, so nobody edits them during the practical. The lab logs are 30% of the mark; they were written during the labs and are marked for method, not for having the right answer.</p></aside>
+  <aside class="notes"><p>The lab logs are 30% of the mark. The marked copy of each is the one taken at the end of its lab session; nothing written later replaces it. They are marked for method, not for having the right answer.</p></aside>
 </section>
 
 <section class="slide" id="practical-marking" data-lo="LO1 LO3" data-minutes="2">
@@ -43,7 +43,7 @@
 uv run python run_checks.py
 uv run python -m ghreport data</code></pre>
   <p class="small mt">Both commands must run. The report may show wrong numbers: that is Part B. Then close the laptop lid for Part A.</p>
-  <aside class="notes"><p>The trainer pack's builder writes the folder <code>practical/</code> on each lab machine before the session; the two commands run there as shown. If a machine fails here, swap it now: there is no time to fix it later.</p></aside>
+  <aside class="notes"><p>The trainer pack's builder writes the folder <code>practical/</code> on each lab machine before the session; the two commands run there as shown. If a machine fails here, swap it now: there is no time to fix it later.</p><p>Before Part B, make sure no lab workspace (<code>debug-labs</code> or the folder given to <code>setup --to</code>) and no copy of the course is left on the machine: the practical's codebase differs from the lab codebase only by its two seeded defects, so any lab folder would show both defects in a <code>diff</code>.</p></aside>
 </section>
 
 <section class="slide" id="part-a" data-lo="LO1" data-minutes="35">

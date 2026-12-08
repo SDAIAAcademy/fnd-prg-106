@@ -17,9 +17,10 @@ second between the two days. Both use the lab workspace (see `labs/README.md`).
 
 ## Between the days (30 minutes)
 
-1. **Finish the log (15 minutes).** Complete the `DEBUG_LOG.md` of lab 1.4 for every defect you
-   reached: each hypothesis, the test, what it showed. A defect you did not fix still gets an
-   entry up to the point you reached. This log is part of the assessed debugging log.
+1. **Reread the log (15 minutes).** Read the `DEBUG_LOG.md` of lab 1.4 that your trainer copied at
+   the end of the session. For each defect, write on paper the hypothesis you would test next and
+   the experiment that could prove it wrong. The marked log is the copy taken in the lab; what you
+   write at home is practice and is not marked.
 2. **One more faded example (10 minutes).** In `1.2/faded.py`, write an example 4 yourself: the
    number of known readings above a threshold, with three lines left blank, and give it to a
    colleague on Day 2.

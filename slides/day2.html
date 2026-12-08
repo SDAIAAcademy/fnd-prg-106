@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title" data-minutes="1">
-  <aside class="notes"><p>Welcome back. Ask: "Who finished the lab 1.4 log at home, and who found a hypothesis they had ruled out was worth keeping?" Two answers are enough.</p><p>The rhythm of Day 2: four sessions of 60 minutes, each about 20 minutes of slides and demonstration, then a 40-minute lab. After session 4 comes the supervised practical. Breaks are yours: press B.</p></aside>
+  <aside class="notes"><p>Welcome back. Ask: "Who reread the lab 1.4 log, and which next test did you plan for a defect you did not finish?" Two answers are enough.</p><p>The rhythm of Day 2: four sessions of 60 minutes, each about 20 minutes of slides and demonstration, then a 40-minute lab. After session 4 comes the supervised practical. Breaks are yours: press B.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -167,7 +167,7 @@ The above exception was the direct cause of the following exception:
     raise RuntimeError(f"bad reading in {house}") from err
 RuntimeError: bad reading in H2</code></pre>
   <p class="small mt">The cause: a letter O typed for a zero. The wrapper adds the house. Read both, cause first.</p>
-  <aside class="notes"><p>Real output, shortened to the last frame of each part. <code>raise ... from err</code> keeps the original error. Without <code>from</code>, the line reads "During handling of the above exception, another exception occurred", which usually means a bug in the handler itself.</p></aside>
+  <aside class="notes"><p>Real output, shortened to the last frame of each part. <code>raise ... from err</code> keeps the original error. Without <code>from</code>, the line reads "During handling of the above exception, another exception occurred", which can mean a bug in the handler itself, or a wrapper that forgot <code>from</code>.</p></aside>
 </section>
 
 <section class="slide" id="assertion-messages" data-lo="LO2" data-minutes="2">
@@ -457,6 +457,6 @@ if amount &gt; 500 or line["qty"] &lt; 0:
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
   <h2>The supervised practical</h2>
-  <p class="lead">Two hours on lab machines with assistants blocked: trace three programs, then find and fix two seeded defects with a log and a regression check each. Hand in your debugging log from the labs at the start.</p>
-  <aside class="notes"><p>Give a short break, then switch to the practical deck. Check that every participant's log of labs 1.4, 2.1 and 2.3 is saved: it is 30% of the assessment.</p></aside>
+  <p class="lead">Two hours on lab machines with assistants blocked: trace three programs, then find and fix two seeded defects with a log and a regression check each. Your debugging log from the labs is the copy taken at the end of labs 1.4, 2.1 and 2.3.</p>
+  <aside class="notes"><p>Give a short break, then switch to the practical deck. Check that you hold the end-of-session copy of every participant's log of labs 1.4, 2.1 and 2.3: it is 30% of the assessment. During the break, remove the lab workspaces and any copy of the course from the lab machines: the lab folders hold the unseeded version of the practical's codebase.</p></aside>
 </section>

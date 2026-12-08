@@ -77,5 +77,14 @@ The workspace's `_kit/base` is still the corrected codebase from which the start
 made, so a participant who compares it with a lab folder sees the fix: the labs rely on
 supervision, as the practical does.
 
+The assessed debugging log is the `DEBUG_LOG.md` of labs 1.4, 2.1 and 2.3 as it stands at the end
+of each of those lab sessions: copy it then, before anyone leaves the room. Work added later, at
+home or between the days, is practice and is not marked.
+
+Before Part B of the practical, remove every lab workspace and any copy of this course from the
+lab machines. The practical's codebase is the lab codebase with its two defects seeded, so
+`_kit/base` and every finished lab folder (1.3, 1.4, 2.3, 2.4) hold the unseeded version of the
+practical's files: a `diff` against them would show both of its defects.
+
 `labs/_tools/` holds the generators of the data, the error reports and the practice history.
 `labs/self-study/README.md` is the guided self-study (pre-work and the work between the days).

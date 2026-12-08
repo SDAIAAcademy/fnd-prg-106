@@ -524,7 +524,7 @@ rows = [{"temp": "9.5"},
     <div class="stat center"><div class="big">10</div><div class="lbl">halvings narrow 1,000 items to one (2 to the 10th is 1,024)</div></div>
     <ul class="bullets">
       <li>Run on the first half of the files; then on the half of that half that fails</li>
-      <li>Two halves that both fail: the fault needs something they share, or two items together</li>
+      <li>Two halves that both fail: each holds a bad item, or the fault needs something they share</li>
       <li>Neither half fails: the fault needs items from both halves, such as an order or a state carried between files</li>
     </ul>
   </div>
@@ -604,7 +604,7 @@ rows = [{"temp": "9.5"},
 </section>
 
 <section class="slide lab" id="lab-1-4" data-auto="lab" data-lab="1.4" data-minutes="50">
-  <aside class="notes"><p>AI-off. Hand out nothing beyond the bug reports. Walk the room with one question: "What is your current hypothesis, and what test could prove it wrong?" A participant without a hypothesis is guessing; send them back to shrinking.</p><p>The log of this lab is part of the assessed debugging log (30%), with those of labs 2.1 and 2.3. Debrief after the lab only: the defects, their shrunk cases and the model log are in the answer key.</p></aside>
+  <aside class="notes"><p>AI-off. Hand out nothing beyond the bug reports. Walk the room with one question: "What is your current hypothesis, and what test could prove it wrong?" A participant without a hypothesis is guessing; send them back to shrinking.</p><p>The log of this lab is part of the assessed debugging log (30%), with those of labs 2.1 and 2.3: copy each participant's <code>1.4/DEBUG_LOG.md</code> when the lab ends; that copy is the one marked. Debrief after the copy only: the defects and their shrunk cases are in the answer key; the model log entries are in the trainer pack.</p></aside>
 </section>
 
 <section class="slide" id="wrap-up" data-minutes="1">
@@ -621,6 +621,6 @@ rows = [{"temp": "9.5"},
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
   <h2>Day 2: hunt with method and tools</h2>
-  <p class="lead">Before then, 30 minutes of guided self-study: finish the lab 1.4 log for every defect you reached, write one faded example for a colleague, and read the "Bisect run" section of <code>git help bisect</code>.</p>
-  <aside class="notes"><p>The self-study is in <code>labs/self-study/README.md</code>. Unfinished lab 1.4 can be finished at home; its log counts toward the assessed debugging log. Tomorrow: bisection, tracebacks, the debugger, and the assistants session; then the supervised practical.</p></aside>
+  <p class="lead">Before then, 30 minutes of guided self-study: reread your lab 1.4 log and plan the next test for each defect, write one faded example for a colleague, and read the "Bisect run" section of <code>git help bisect</code>.</p>
+  <aside class="notes"><p>The self-study is in <code>labs/self-study/README.md</code>. The assessed lab 1.4 log is the copy you took at the end of the session; anything added at home is practice and is not marked. Tomorrow: bisection, tracebacks, the debugger, and the assistants session; then the supervised practical.</p></aside>
 </section>

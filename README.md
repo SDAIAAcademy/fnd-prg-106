@@ -53,7 +53,7 @@ A workshop of two days, then a supervised practical. Twelve hours in all:
 |---|---|---|
 | Guided self-study, before Day 1 | 30 | Set up, trace one program, read one traceback (`labs/self-study/README.md`) |
 | Day 1 | 300 | Four sessions of 75 minutes: 25 of slides and demonstration, then a 50-minute lab |
-| Guided self-study, between the days | 30 | Finish the lab 1.4 log, write one faded example, read about `git bisect run` |
+| Guided self-study, between the days | 30 | Reread the lab 1.4 log and plan the next tests, write one faded example, read about `git bisect run` |
 | Day 2 | 240 | Four sessions of 60 minutes: 20 of slides and demonstration, then a 40-minute lab |
 | Supervised practical | 120 | A 10-minute briefing, Part A (35 minutes), Part B (70 minutes), 5 minutes to hand in |
 
@@ -81,7 +81,7 @@ assistant the trainer's organisation allows, given the course's hint-only instru
 
 **Certificate:** completion with assessed work.
 
-The debugging log is the participant's `DEBUG_LOG.md` of labs 1.4, 2.1 and 2.3. The practical's
+The debugging log is the participant's `DEBUG_LOG.md` of labs 1.4, 2.1 and 2.3, as the trainer copies it at the end of each of those lab sessions. The practical's
 paper (three programs to trace, and a copy of the report codebase on another synthetic day with two
 seeded defects that differ from every lab's), its key, the builder that loads it on lab machines,
 the marking guide for the practical and the rubric for the log, and model log entries are kept by
@@ -90,7 +90,8 @@ assessment. All of them are written. The lab solutions are public because they a
 write placeholder log entries only, and no practical item repeats them. The evidence for LO2, LO4
 and LO5 is gathered in labs 2.2, 2.3 and 2.4 under supervision; it carries no marks, and the
 references for 2.2 and 2.4 are public with the lab solutions. The practice questions in
-`assessments/bank.json` are not part of the mark.
+`assessments/bank.json` are not part of the mark. The lab workspaces must be removed from the lab machines before the practical, because they hold the
+unseeded version of its codebase (`labs/README.md`, for the trainer).
 
 ## Responsible use
 
@@ -110,8 +111,9 @@ exercise examines over-reliance. All code and data are synthetic.
   commands, the 2.4 log entry) stopped with the lab's own message. A second walk with that work
   done (a finished probe, a pdb command file, a started 2.4 entry) ran `git bisect run`,
   `record 2.3`, `next 2.4`, the tutor and `verify_t3.py` through. Nothing was walked in
-  PowerShell, where `grep`, `ls` with several folders and `$?` differ (the pages give the
-  alternatives).
+  PowerShell at first. The independent review then typed every page's commands in Windows
+  PowerShell 5.1 on solved lab folders: all ran, with the alternatives the pages give for `grep`
+  (`findstr`), `ls` with several folders (one folder at a time) and `$?` (`$LASTEXITCODE`).
 - The three generators in `labs/_tools/` were run again and gave byte-identical files; the ten
   error reports of lab 2.2 are real output of Python 3.12.14, the version the generator pins.
 - No lab calls a model. The tutor step of lab 2.4 was run with the scripted stand-in only; it was

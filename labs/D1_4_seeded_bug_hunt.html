@@ -1,7 +1,7 @@
 <article class="lab" data-lab="1.4">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Three bug reports have reached the data analyst. Find the defects behind them with the method: reproduce, shrink, isolate, hypothesise, test, fix, and add a regression check. Keep a log as you go: it is the debugging log your trainer assesses.</p>
+    <p>Three bug reports have reached the data analyst. Find the defects behind them with the method: reproduce, shrink, isolate, hypothesise, test, fix, and add a regression check. Keep a log as you go: it is the debugging log your trainer assesses, as it stands at the end of this session.</p>
   </div>
 
   <h2>What you need</h2>
@@ -58,7 +58,7 @@ uv run lab.py check 1.4</code></pre>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>The three seeded defects, where they are, how each report leads to it and a model log: <code>labs/solutions/answer_key.md</code> and <code>labs/solutions/S1_4.py</code>. Do not show them before the debrief. The log of this lab, with those of labs 2.1 and 2.3, is the debugging log that carries 30% of the assessment; the marking guide is in the trainer pack, not in this repository.</p>
+    <p>The three seeded defects, where they are, how each report leads to it and the fixes: <code>labs/solutions/answer_key.md</code> and <code>labs/solutions/S1_4.py</code>. Do not show them before the debrief. The log of this lab, with those of labs 2.1 and 2.3, is the debugging log that carries 30% of the assessment: copy each participant's <code>1.4/DEBUG_LOG.md</code> at the end of this session, before the debrief; that copy is the one marked. The marking guide and the model log entries are in the trainer pack, not in this repository.</p>
     <p>Common detours: fixing report 2 by deduplicating the notes in <code>format_report</code> (the symptom, not the cause); fixing report 3 by rounding the output. Ask: "Does your regression check fail on the starting code for the reason in the report?"</p>
   </details>
 </article>

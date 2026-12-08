@@ -6,15 +6,15 @@
 
 <section class="slide" id="the-case" data-lo="LO1 LO3" data-minutes="2">
   <div class="kicker">The case for two days</div>
-  <h2>A small codebase turns greenhouse sensor files into a daily report</h2>
+  <h2>A small codebase turns sensor files into a daily report</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>A <b>greenhouse grower</b> runs six houses, <b>GH-A to GH-F</b>, with one sensor logger each</li>
-      <li>A logger writes temperature, humidity, soil moisture and a water counter every 15 minutes: <b>96 readings a day</b></li>
+      <li>A <b>greenhouse grower</b> runs six houses, <b>GH-A to GH-F</b>, one logger each</li>
+      <li>Every 15 minutes a logger records temperature, humidity, soil moisture and a water counter</li>
       <li>The analyst's package <code>ghreport</code> makes one report per house</li>
       <li>Bug reports come from the growing manager and the irrigation technician</li>
     </ul>
-    <div class="card c-teal"><h4>By the end of Day 2</h4><p class="small mb0">You read code you did not write, predict what it does, and find and fix faults in it alone, with a log that shows how.</p></div>
+    <div class="card c-teal"><h4>By the end of Day 2</h4><p class="small mb0">You read code you did not write, predict it, and fix its faults alone, with a log.</p></div>
   </div>
   <div class="callout note mt"><b>Synthetic.</b> The grower, its houses, files and history are invented; people appear as roles only.</div>
   <aside class="notes"><p>Tell the story in one minute. The grower has no name on purpose: it is one of many growers, and nothing here describes a real one. The dryness threshold (25 % soil moisture) and the plausibility limits are the grower's own rules in the code, not an industry standard.</p></aside>

@@ -1,0 +1,78 @@
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>Two hours, assistants blocked on the lab machines. Before you start: the practical paper, its codebase and the marking guide come from the trainer pack, which is kept outside the public course repository. Load the paper's codebase on each lab machine before participants sit down.</p></aside>
+</section>
+
+<section class="slide" id="practical-rules" data-lo="LO1 LO3" data-minutes="3">
+  <div class="kicker">Briefing</div>
+  <h2>Two parts, on lab machines, without any assistant</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Part A · 35 minutes</h4><p class="small mb0">Trace three printed programs. Write the output you predict for each, line by line. No computer.</p></div>
+    <div class="card c-coral"><h4>Part B · 70 minutes</h4><p class="small mb0">Find and fix two seeded defects in a small codebase, with a log entry and a regression check for each.</p></div>
+  </div>
+  <div class="callout warn mt"><b>Authenticity.</b> Supervised practical on lab machines with assistants blocked.</div>
+  <aside class="notes"><p>Read the authenticity line aloud as written. Allowed: the Python documentation installed with Python, <code>pydoc</code>, pdb, prints, the codebase's own checks, paper. Not allowed: any assistant, chat, search engine or the course repository's solutions.</p></aside>
+</section>
+
+<section class="slide" id="practical-hand-in" data-lo="LO3" data-minutes="2">
+  <div class="kicker">What you hand in</div>
+  <h2>Three things leave the room with your name on them</h2>
+  <ol class="bullets">
+    <li>Part A: your three predictions, on the paper</li>
+    <li>Part B: the codebase folder with your fixes, your regression checks and its <code>DEBUG_LOG.md</code></li>
+    <li>Your debugging log from the labs (1.4, 2.1 and 2.3), handed in now, before Part A</li>
+  </ol>
+  <aside class="notes"><p>Collect the lab logs first, so nobody edits them during the practical. The lab logs are 30% of the mark; they were written during the labs and are marked for method, not for having the right answer.</p></aside>
+</section>
+
+<section class="slide" id="practical-marking" data-lo="LO1 LO3" data-minutes="2">
+  <div class="kicker">How it is marked</div>
+  <h2>Seventy per cent from the practical, thirty from your log</h2>
+  <table class="t small">
+    <tr><th>Assessment</th><th class="num">Weight</th></tr>
+    <tr><td>Supervised AI-off practical: trace three programs, then find and fix two seeded defects</td><td class="num">70%</td></tr>
+    <tr><td>Debugging log from the lab</td><td class="num">30%</td></tr>
+  </table>
+  <p class="small mt"><b>Passing:</b> 60% overall, with at least one defect fixed and covered by a regression check. <b>Certificate:</b> completion with assessed work.</p>
+  <aside class="notes"><p>The split inside the 70% (tracing against defects) and the marking guide are in the trainer pack. A regression check counts only if it fails on the code before the fix and passes after it: show participants how to prove that, with <code>uv run python run_checks.py</code> before and after.</p></aside>
+</section>
+
+<section class="slide" id="practical-setup" data-minutes="2">
+  <div class="kicker">Before Part A</div>
+  <h2>Check the machine, then put everything away</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">cd practical
+uv run python run_checks.py
+uv run python -m ghreport data</code></pre>
+  <p class="small mt">Both commands must run. The report may show wrong numbers: that is Part B. Then close the laptop lid for Part A.</p>
+  <aside class="notes"><p>The trainer pack's builder writes the folder <code>practical/</code> on each lab machine before the session; the two commands run there as shown. If a machine fails here, swap it now: there is no time to fix it later.</p></aside>
+</section>
+
+<section class="slide" id="part-a" data-lo="LO1" data-minutes="35">
+  <div class="kicker">Part A</div>
+  <h2>Trace three programs: write every line each one prints</h2>
+  <div class="timers">
+    <div><h3>Part A</h3><div class="timer" data-minutes="35"></div></div>
+  </div>
+  <p class="small mt">Keep a table of names and the objects they point at. Write the output exactly as Python prints it.</p>
+  <aside class="notes"><p>Press T to start the timer. Collect the papers when it turns coral. The programs are 20 to 60 lines, in the style of lab 1.1 but different programs.</p></aside>
+</section>
+
+<section class="slide" id="part-b" data-lo="LO3 LO4" data-minutes="70">
+  <div class="kicker">Part B</div>
+  <h2>Two defects: reproduce, isolate, hypothesise, test, fix, guard</h2>
+  <div class="timers">
+    <div><h3>Part B</h3><div class="timer" data-minutes="70"></div></div>
+  </div>
+  <p class="small mt">One log entry per defect, every field filled. A fix without a regression check that failed before it does not count toward the pass rule.</p>
+  <aside class="notes"><p>Walk the room but give no hints. A participant who has fixed one defect with its check has met the second half of the pass rule; encourage them to log the second defect as far as they reach.</p></aside>
+</section>
+
+<section class="slide" id="practical-hand-in-now" data-minutes="5">
+  <div class="kicker">Hand in</div>
+  <h2>Save, run the checks once more, and hand in</h2>
+  <ul class="bullets">
+    <li>Run <code>uv run python run_checks.py</code> and leave its output on screen</li>
+    <li>Save <code>DEBUG_LOG.md</code></li>
+    <li>Leave the folder as it is: the trainer collects it from the machine</li>
+  </ul>
+  <aside class="notes"><p>Copy each participant's folder to the marking location named in the trainer pack. Results follow the marking guide; nothing about participants is stored in the course repository.</p></aside>
+</section>

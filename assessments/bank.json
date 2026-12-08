@@ -3,24 +3,24 @@
   "version": 1,
   "questions": [
     {
-      "id": "q-example-1",
+      "id": "d1-tuple-holds-list",
       "type": "single",
-      "prompt": "REPLACE: a practice question on LO1, as a short scenario",
+      "prompt": "What does this print? t = ([1], [2]), then t[0].append(5), then print(t, len(t[0])).",
       "options": [
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: the right answer",
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: a wrong option that a common misconception makes tempting"
+        "A TypeError, because a tuple cannot change",
+        "([1, 5], [2]) 2",
+        "([1], [2]) 1",
+        "([1, 5], [2]) 1"
       ],
       "correct": [
         1
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "The tuple cannot change which lists it holds, but the list inside it can grow: t[0] now has two items.",
       "misconceptions": [
-        "REPLACE: the misconception behind this option",
+        "Thinks a tuple freezes the objects it holds, not only its own slots",
         "",
-        "REPLACE: the misconception behind this option",
-        "REPLACE: the misconception behind this option"
+        "Treats append on t[0] as acting on a copy",
+        "Reads the new contents but keeps the old length"
       ],
       "lo": [
         "LO1"
@@ -32,52 +32,27 @@
       "weight": 1
     },
     {
-      "id": "q-example-2",
-      "type": "tf",
-      "prompt": "REPLACE: a statement on LO2 that is true",
-      "options": [
-        "True",
-        "False"
-      ],
-      "correct": [
-        0
-      ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
-      "misconceptions": [
-        "",
-        "REPLACE: the misconception behind this option"
-      ],
-      "lo": [
-        "LO2"
-      ],
-      "day": "day1",
-      "session": 1,
-      "level": "understand",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-example-3",
+      "id": "d1-local-shadows-global",
       "type": "single",
-      "prompt": "REPLACE: a practice question on LO3, as a short scenario",
+      "prompt": "rate = 2 at module level. scale(x) sets rate = 3 and returns x * rate; scale2(x) returns x * rate. What does print(scale(5), scale2(5), rate) show?",
       "options": [
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: the right answer",
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: a wrong option that a common misconception makes tempting"
+        "15 15 3",
+        "10 10 2",
+        "15 10 2",
+        "15 10 3"
       ],
       "correct": [
-        1
+        2
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "Assigning rate inside scale makes a local name; scale2 reads the module's rate, which stays 2.",
       "misconceptions": [
-        "REPLACE: the misconception behind this option",
+        "Thinks the assignment in scale changes the module's rate for every later call",
+        "Thinks a function always reads the module's name, even after assigning its own",
         "",
-        "REPLACE: the misconception behind this option",
-        "REPLACE: the misconception behind this option"
+        "Thinks the local assignment leaks out to the module after the call"
       ],
       "lo": [
-        "LO3"
+        "LO1"
       ],
       "day": "day1",
       "session": 1,
@@ -86,9 +61,38 @@
       "weight": 1
     },
     {
-      "id": "q-example-4",
+      "id": "d1-rebind-after-share",
+      "type": "single",
+      "prompt": "row = [0, 0]; grid = [row, row]; grid[1][0] = 9; row = [5, 5]; print(grid). What is printed?",
+      "options": [
+        "[[0, 0], [9, 0]]",
+        "[[5, 5], [9, 0]]",
+        "[[5, 5], [5, 5]]",
+        "[[9, 0], [9, 0]]"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "grid holds the first list twice, so the change shows in both places; rebinding row later leaves grid alone.",
+      "misconceptions": [
+        "Thinks grid holds two separate copies of row",
+        "Mixes the shared change with the later rebinding",
+        "Thinks rebinding row changes the lists grid already holds",
+        ""
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d1-truthiness-zero",
       "type": "tf",
-      "prompt": "REPLACE: a statement on LO4 that is true",
+      "prompt": "For a list that holds only floats and None, the conditions if v: and if v is not None: keep different readings only when a reading equals 0.0.",
       "options": [
         "True",
         "False"
@@ -96,45 +100,410 @@
       "correct": [
         0
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "Among floats and None, only None and 0.0 are falsy; None is dropped by both conditions, so they differ on 0.0 alone.",
       "misconceptions": [
         "",
-        "REPLACE: the misconception behind this option"
+        "Thinks if v: is a short way of writing if v is not None:"
       ],
       "lo": [
-        "LO4"
+        "LO1"
       ],
       "day": "day1",
-      "session": 1,
+      "session": 2,
       "level": "understand",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-example-5",
+      "id": "d2-surfaced-not-made",
       "type": "single",
-      "prompt": "REPLACE: a practice question on LO5, as a short scenario",
+      "prompt": "A traceback ends at line 30 of report.py, return sum(values) / len(values), with ZeroDivisionError. The frame above it is line 12 in main: total(rows_for(house)). Where is the fault most likely made?",
       "options": [
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: the right answer",
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: a wrong option that a common misconception makes tempting"
+        "In the division operator, which should give 0 for an empty list",
+        "At line 30 alone: the division must be rewritten",
+        "Where that house's empty list came from, before line 30",
+        "At line 12, because the first frame listed is where errors start"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Line 30 is where the error surfaced; the cause is the empty list arriving, or the function not guarding against it.",
+      "misconceptions": [
+        "Expects the language to hide an empty input instead of reporting it",
+        "Treats the line where the error surfaced as the line that made it",
+        "",
+        "Reads the traceback from the top, as if the first frame failed"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-chained-read-order",
+      "type": "single",
+      "prompt": "A traceback shows a ValueError, then the line \"The above exception was the direct cause of the following exception:\", then a RuntimeError. Which do you read first to find the cause?",
+      "options": [
+        "The RuntimeError, because it is the one that ended the program",
+        "The ValueError, then the RuntimeError for the context it added",
+        "Neither: a chained traceback repeats the same error twice",
+        "Only the frames that sit inside the standard library"
       ],
       "correct": [
         1
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "The first exception is the cause; the second was raised while handling it, to add context.",
       "misconceptions": [
-        "REPLACE: the misconception behind this option",
+        "Treats the last error printed as the original one",
         "",
-        "REPLACE: the misconception behind this option",
-        "REPLACE: the misconception behind this option"
+        "Thinks chaining prints one error two ways",
+        "Assumes faults lie in library code rather than in the calls into it"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-assert-where-made",
+      "type": "tf",
+      "prompt": "An AssertionError with a clear message tells you the line where the faulty value was made.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "It tells you where the value was checked and found wrong; the value may have been made much earlier.",
+      "misconceptions": [
+        "Treats the line that detects a fault as the line that causes it",
+        ""
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 2,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d1-only-together",
+      "type": "single",
+      "prompt": "A fault appears only when all eight logger files run together in one process. Each file alone passes, and so does each half of the files. What does this point at?",
+      "options": [
+        "A malformed row in one of the files that both halves missed",
+        "State carried from one file to the next inside the process",
+        "A disk that is too slow for eight files",
+        "Checks that were written wrongly for the eight files"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "If no file and no half fails alone, the fault needs files in sequence: something kept between them, such as a shared default or a module-level list.",
+      "misconceptions": [
+        "Expects a bad row, but a bad row would fail when its file runs alone",
+        "",
+        "Blames speed for a wrong result rather than a slow one",
+        "Doubts the checks before testing the simpler explanation"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day1",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-bisect-steps",
+      "type": "single",
+      "prompt": "Between a good tag and a bad head there are 64 commits. About how many commits does git bisect need you to test?",
+      "options": [
+        "About 6",
+        "About 32",
+        "About 64",
+        "About 2"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each test halves the range: 64, 32, 16, 8, 4, 2, 1 is six halvings.",
+      "misconceptions": [
+        "",
+        "Halves once and then searches the rest one by one",
+        "Tests every commit, as a linear search would",
+        "Thinks a good and a bad end are enough to find the commit"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-probe-skip",
+      "type": "single",
+      "prompt": "Your bisection probe cannot build the program at some commits, because a file it needs did not exist yet. Which exit code should the probe return there?",
+      "options": [
+        "0, so that bisect simply moves on to the next commit",
+        "1, because the build failed",
+        "125, so that bisect skips that commit",
+        "2, the usual code for an error"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "git bisect run treats 125 as \"cannot test\" and skips the commit; 0 means good and 1 to 127 otherwise mean bad.",
+      "misconceptions": [
+        "Marks an untestable commit good, which can hide the real first bad commit",
+        "Marks an untestable commit bad, which can blame the wrong commit",
+        "",
+        "Thinks any code other than 1 is ignored; 2 also means bad"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d1-check-must-fail-first",
+      "type": "single",
+      "prompt": "You fixed a defect, then wrote a regression check for it, and the check passes. What must you still show?",
+      "options": [
+        "That it also passes on the code before the fix",
+        "That it fails on the code before the fix",
+        "That it runs every line of the module",
+        "Nothing more: a passing check is enough"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A check that passes before and after the fix does not guard against the defect coming back.",
+      "misconceptions": [
+        "Mixes up a regression check with a check of unchanged behaviour",
+        "",
+        "Confuses guarding one defect with coverage of the module",
+        "Trusts a check that was never seen failing"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day1",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-conditional-breakpoint",
+      "type": "single",
+      "prompt": "A loop runs 10,000 times and goes wrong at the one iteration where delta becomes negative, at line 42 of mod.py. Which pdb command stops there and nowhere else?",
+      "options": [
+        "b mod.py:42",
+        "step, pressed until it happens",
+        "continue, then where",
+        "b mod.py:42, delta < 0"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A conditional breakpoint stops only when its condition is true at that line.",
+      "misconceptions": [
+        "Stops on every one of the 10,000 iterations",
+        "Steps through every line of every iteration",
+        "Runs to the end without stopping, then shows nothing useful",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-up-to-caller",
+      "type": "single",
+      "prompt": "You are stopped at a breakpoint inside a helper function and want to see the variables of the function that called it. Which pdb command do you use?",
+      "options": [
+        "up",
+        "next",
+        "continue",
+        "list"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "up moves one frame towards the caller; p then prints the caller's variables.",
+      "misconceptions": [
+        "",
+        "Runs the next line of the helper and stays in the helper's frame",
+        "Leaves the breakpoint and runs on",
+        "Shows source lines, not the caller's variables"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-logging-vs-breakpoint",
+      "type": "tf",
+      "prompt": "A targeted logging line can record the same value a breakpoint would show, without stopping the program, which helps when the fault happens on a machine you cannot debug interactively.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A log line prints the state at that point on every run, including runs you cannot attach a debugger to.",
+      "misconceptions": [
+        "",
+        "Thinks only a debugger can show the state inside a running program"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-request-keeps-skill",
+      "type": "single",
+      "prompt": "Four messages a junior analyst could send to an assistant during practice. Which one keeps the debugging skill with the analyst?",
+      "options": [
+        "Here is my whole file and the error it prints: give me the corrected function",
+        "I think the list is shared between calls: when is a default list made?",
+        "Write the regression check for this bug so that I can add it",
+        "Rewrite this module so that it has no bugs left in it at all"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "It brings the analyst's own hypothesis and asks for an explanation; the analyst still tests and fixes.",
+      "misconceptions": [
+        "Hands over the whole fault: the hypothesis, the test and the fix",
+        "",
+        "Delegates the check, so the analyst never sees it fail",
+        "Hands over the code and the judgement of what a bug is"
       ],
       "lo": [
         "LO5"
       ],
-      "day": "day1",
-      "session": 1,
+      "day": "day2",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-trial-exam",
+      "type": "single",
+      "prompt": "In the high-school trial cited in session 2.4, how did students who practised with an unrestricted chat assistant do on the later exam without it, compared with the control group?",
+      "options": [
+        "About the same",
+        "48% higher",
+        "17% lower",
+        "127% higher"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The unrestricted arm improved practice scores by 48% but did 17% worse on the unassisted exam.",
+      "misconceptions": [
+        "Assumes practice gains carry over unchanged",
+        "Confuses the practice result with the exam result",
+        "",
+        "Confuses the guarded tutor's practice gain with an exam result"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day2",
+      "session": 4,
+      "level": "remember",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-accountability",
+      "type": "tf",
+      "prompt": "When an assistant suggested a fix and you accepted it, the assistant is accountable for a wrong figure the fix causes.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The person who accepts a fix is accountable for it, whoever suggested it.",
+      "misconceptions": [
+        "Thinks responsibility follows the author of the suggestion",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day2",
+      "session": 4,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-verify-before-accept",
+      "type": "single",
+      "prompt": "An assistant suggests a one-line fix, and the wrong total now looks plausible. What is the least you do before accepting it?",
+      "options": [
+        "Accept it, since the total now looks right for the house",
+        "Ask the assistant to confirm that its suggested fix is correct",
+        "Read the changed line once more, slowly and carefully",
+        "Run the existing checks and one that failed before the fix"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Plausible is not verified: the existing checks catch what the fix broke, and the new check shows it fixes the cause.",
+      "misconceptions": [
+        "Takes a plausible number as proof",
+        "Asks the source of the fix to verify itself",
+        "Relies on reading where running is cheap",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day2",
+      "session": 4,
       "level": "apply",
       "pool": "practice",
       "weight": 1

@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · Read before you run · Code Reading and Debugging without Assistance</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day1.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Code Reading and Debugging without Assistance" data-track="foundations" data-day="Day 1">
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Code Reading and Debugging without Assistance</div>
+  <h1>Read before you run</h1>
+  <p class="lead mt">Day 1: Tracing, Parsons problems, a codebase map and a method for hunting defects</p>
+  <div class="meta"><span class="track">Data &amp; AI Foundations Track</span><span>2 teaching days</span><span>4 sessions · 4 labs</span><span>FND-PRG-106</span></div>
+  <aside class="notes"><p>Welcome the room and introduce yourself. Ask one calibrating question: "Who has fixed a bug this month without asking an assistant or a colleague?" The answers set the pace of sessions 1 and 4.</p><p>The rhythm of Day 1: four sessions of 75 minutes, each about 25 minutes of slides and demonstration, then a 50-minute lab. Breaks are yours: press B.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>Read before you run</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Predict the output</b><small>Trace programs of 20 to 60 lines by hand: names, objects, scope and mutation</small></div></div><div class="item"><div><b>Session 2 · Parsons problems and faded examples</b><small>Order given lines into a working function, leave out the distractors, and fill faded examples</small></div></div><div class="item"><div><b>Session 3 · Finding your way in a codebase</b><small>From the command a person types to the line that computes a number, across several files</small></div></div><div class="item"><div><b>Session 4 · Reproduce, shrink, isolate, fix</b><small>A repeatable method for defects: reproduce, shrink, isolate by halving, hypothesise, test, fix, add a check</small></div></div></div>
+</section>
+
+<section class="slide" id="the-case" data-lo="LO1 LO3" data-minutes="2" data-n="3">
+  <div class="kicker">The case for two days</div>
+  <h2>A small codebase turns sensor files into a daily report</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>A <b>greenhouse grower</b> runs six houses, <b>GH-A to GH-F</b>, one logger each</li>
+      <li>Every 15 minutes a logger records temperature, humidity, soil moisture and a water counter</li>
+      <li>The analyst's package <code>ghreport</code> makes one report per house</li>
+      <li>Bug reports come from the growing manager and the irrigation technician</li>
+    </ul>
+    <div class="card c-teal"><h4>By the end of Day 2</h4><p class="small mb0">You read code you did not write, predict it, and fix its faults alone, with a log.</p></div>
+  </div>
+  <div class="callout note mt"><b>Synthetic.</b> The grower, its houses, files and history are invented; people appear as roles only.</div>
+  <aside class="notes"><p>Tell the story in one minute. The grower has no name on purpose: it is one of many growers, and nothing here describes a real one. The dryness threshold (25 % soil moisture) and the plausibility limits are the grower's own rules in the code, not an industry standard.</p></aside>
+</section>
+
+<section class="slide" id="setup-check" data-minutes="2" data-n="4">
+  <div class="kicker">Setup check</div>
+  <h2>Two tools and one command prove the laptop is ready</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="terminal"><code class="language-bash">git --version
+uv --version
+uv run labs/kit/lab.py setup
+<span class="hljs-built_in">cd</span> ../debug-labs
+uv run lab.py list</code></pre>
+    <ul class="bullets">
+      <li><b>Git</b>, any recent version: the bisection lab on Day 2 uses it</li>
+      <li><b>uv</b>: it brings Python 3.11 or later, so nothing else to install</li>
+      <li>A terminal: Git Bash, PowerShell, or the terminal on macOS or Linux</li>
+      <li>The last command lists the eight labs</li>
+    </ul>
+  </div>
+  <div class="callout tip mt"><b>Pre-work done?</b> The self-study asked you to trace one program at home. Keep it open: session 1 starts from it.</div>
+  <aside class="notes"><p>Run this while people arrive. The workspace goes beside the course folder; on Windows keep the path short (<code>setup --to</code> another folder). No key, no account and no model are needed for any lab.</p><p>If <code>uv run</code> is slow the first time, it is fetching Python once; later runs are fast.</p></aside>
+</section>
+
+<section class="slide" id="assistants-off" data-lo="LO5" data-minutes="1" data-n="5">
+  <div class="kicker">The rule of the workshop</div>
+  <h2>Assistants stay off until the last session</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Every drill, lab and the practical</h4><p class="small mb0">No assistant and no tutor. Your reading, your experiments, your log.</p></div>
+    <div class="card c-teal"><h4>Session 2.4 only</h4><p class="small mb0">After an unaided attempt, you compare what an AI tutor does to your thinking.</p></div>
+  </div>
+  <p class="small mt">Reading and debugging are the skills most at risk when practice is handed to an assistant. Session 2.4 shows the evidence.</p>
+  <aside class="notes"><p>Say why without lecturing: these two days are practice, and practice that an assistant does for you does not stay with you. The final session looks at two trials. If someone uses an assistant during a lab, ask them to start the lab again with <code>--discard</code>.</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="6">
+  <div class="kicker">Session 1</div>
+  <h1>Predict the output</h1>
+  <ul class="bullets outcomes"><li>Predict the output of a program before running it, line by line</li><li>Keep a table of names and the objects they point at while tracing</li><li>Spot aliasing, a shared default and a changed argument in printed code</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="predict-then-run" data-lo="LO1" data-minutes="2" data-n="7" data-session="1">
+  <div class="kicker">The drill</div>
+  <h2>Predict first, then let the computer mark you</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Read</b>the whole program once, without a pen</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · Trace</b>line by line, keeping a table of names</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>3 · Write</b>every line you expect it to print</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>4 · Run</b>and explain each difference</div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> Running first and explaining afterwards feels like learning, but it trains you to accept output, not to predict it.</div>
+  <aside class="notes"><p>The order matters: the prediction is the exercise, the run is only the marker. In the lab the check tells you where your first wrong line is, never what the right line is.</p></aside>
+</section>
+
+<section class="slide" id="state-table" data-lo="LO1" data-minutes="2" data-n="8" data-session="1">
+  <div class="kicker">Recap from FND-PRG-101</div>
+  <h2>A trace table records each name and its value after each line</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="trace me"><code class="language-python">total = <span class="hljs-number">0</span>
+<span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> [<span class="hljs-number">3</span>, <span class="hljs-number">5</span>, <span class="hljs-number">2</span>]:
+    <span class="hljs-keyword">if</span> v &gt; <span class="hljs-number">2</span>:
+        total += v
+<span class="hljs-built_in">print</span>(total)</code></pre>
+    <table class="t small">
+      <tr><th>After line</th><th>v</th><th>total</th></tr>
+      <tr><td>1</td><td></td><td>0</td></tr>
+      <tr><td>4 (v is 3)</td><td>3</td><td>3</td></tr>
+      <tr><td>4 (v is 5)</td><td>5</td><td>8</td></tr>
+      <tr><td>3 (v is 2)</td><td>2</td><td>8</td></tr>
+      <tr class="hl"><td>5</td><td>2</td><td>prints 8</td></tr>
+    </table>
+  </div>
+  <p class="small mt">FND-PRG-101 traced programs of 10 to 30 lines. Here they grow to 60 lines and add three traps: aliasing, scope and mutation.</p>
+  <aside class="notes"><p>One minute: this is the prerequisite, not new teaching. Point out that the loop variable keeps its last value after the loop. Then move on to what is new.</p></aside>
+</section>
+
+<section class="slide" id="names-and-objects" data-lo="LO1" data-minutes="3" data-n="9" data-session="1">
+  <div class="kicker">The model behind every trap</div>
+  <h2>A name points at an object; assignment moves the arrow, it never copies</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="example"><code class="language-python">levels = [<span class="hljs-number">40</span>, <span class="hljs-number">38</span>]
+spare = levels          <span class="hljs-comment"># a second arrow</span>
+spare.append(<span class="hljs-number">35</span>)        <span class="hljs-comment"># changes the one list</span>
+<span class="hljs-built_in">print</span>(levels)           <span class="hljs-comment"># [40, 38, 35]</span>
+spare = [<span class="hljs-number">0</span>]             <span class="hljs-comment"># moves the arrow only</span>
+<span class="hljs-built_in">print</span>(levels)           <span class="hljs-comment"># [40, 38, 35]</span></code></pre>
+    <ul class="bullets">
+      <li>Two names, <b>one list</b>: a change through either is seen by both</li>
+      <li><code>spare = [0]</code> rebinds <code>spare</code>; <code>levels</code> is untouched</li>
+      <li><code>list(x)</code>, <code>x[:]</code> or <code>dict(x)</code> make a new object, one level deep</li>
+      <li>Numbers and strings cannot change, so sharing them never surprises</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Draw it on the board: two names, two arrows, one box. Then redraw after <code>spare = [0]</code>. This drawing is what participants should do on paper in the lab.</p><p>Ask: "What would <code>levels is spare</code> print after line 3? After line 5?" (True, then False.)</p></aside>
+</section>
+
+<section class="slide" id="aliasing-in-containers" data-lo="LO1" data-minutes="2" data-n="10" data-session="1">
+  <div class="kicker">Aliasing</div>
+  <h2>A container can hold the same object twice</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>One object, three places</h4><pre class="code s"><code class="language-python">blank = {<span class="hljs-string">&quot;ok&quot;</span>: <span class="hljs-number">0</span>}
+week = [blank] * <span class="hljs-number">3</span>
+week[<span class="hljs-number">0</span>][<span class="hljs-string">&quot;ok&quot;</span>] = <span class="hljs-number">7</span>
+<span class="hljs-built_in">print</span>(week[<span class="hljs-number">2</span>][<span class="hljs-string">&quot;ok&quot;</span>])    <span class="hljs-comment"># 7</span></code></pre></div>
+    <div class="card c-teal"><h4>Three objects</h4><pre class="code s"><code class="language-python">week = [{<span class="hljs-string">&quot;ok&quot;</span>: <span class="hljs-number">0</span>} <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">3</span>)]
+week[<span class="hljs-number">0</span>][<span class="hljs-string">&quot;ok&quot;</span>] = <span class="hljs-number">7</span>
+<span class="hljs-built_in">print</span>(week[<span class="hljs-number">2</span>][<span class="hljs-string">&quot;ok&quot;</span>])    <span class="hljs-comment"># 0</span></code></pre></div>
+  </div>
+  <div class="callout tip mt"><b>Trace it.</b> When a list is made with <code>*</code> or filled with one name, ask how many objects exist, not how many slots.</div>
+  <aside class="notes"><p>The same trap appears in the lab with a different shape. Do not point at the lab's programs; let them find it.</p></aside>
+</section>
+
+<section class="slide" id="scope-rule" data-lo="LO1" data-minutes="2" data-n="11" data-session="1">
+  <div class="kicker">Scope</div>
+  <h2>Assigning to a name inside a function makes it local, unless you say otherwise</h2>
+  <table class="t small">
+    <tr><th>Inside the function you write</th><th>The name is</th></tr>
+    <tr><td>only reads <code>threshold</code></td><td>found outside: local, then enclosing, then global, then built-in</td></tr>
+    <tr><td><code>threshold = 30</code></td><td>a new local name; the outer one is untouched</td></tr>
+    <tr><td><code>global threshold</code>, then assigns</td><td>the module's name, changed for everyone</td></tr>
+    <tr class="hl"><td><code>nonlocal seen</code>, then assigns</td><td>the enclosing function's name, kept between calls of the inner one</td></tr>
+  </table>
+  <p class="small mt">A function that both reads and then assigns the same outer name without <code>global</code> fails with <code>UnboundLocalError</code>.</p>
+  <aside class="notes"><p>Demonstrate the last line: a function that prints <code>x</code> and then sets <code>x = 1</code>. Python decides at compile time that <code>x</code> is local in the whole function, so the print fails. That surprises everyone once.</p></aside>
+</section>
+
+<section class="slide" id="mutation-through-parameter" data-lo="LO1" data-minutes="2" data-n="12" data-session="1">
+  <div class="kicker">Mutation</div>
+  <h2>A function receives the caller's object, not a copy of it</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="example"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">drop_negatives</span>(<span class="hljs-params">values</span>):
+    values[:] = [v <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> values <span class="hljs-keyword">if</span> v &gt;= <span class="hljs-number">0</span>]
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">without_negatives</span>(<span class="hljs-params">values</span>):
+    <span class="hljs-keyword">return</span> [v <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> values <span class="hljs-keyword">if</span> v &gt;= <span class="hljs-number">0</span>]
+
+flow = [<span class="hljs-number">4</span>, -<span class="hljs-number">1</span>, <span class="hljs-number">6</span>]
+without_negatives(flow)
+<span class="hljs-built_in">print</span>(flow)          <span class="hljs-comment"># [4, -1, 6]</span>
+drop_negatives(flow)
+<span class="hljs-built_in">print</span>(flow)          <span class="hljs-comment"># [4, 6]</span></code></pre>
+    <ul class="bullets">
+      <li><code>values[:] = ...</code>, <code>.append</code>, <code>.sort</code>, <code>.clear</code> change the caller's list</li>
+      <li><code>values = ...</code> inside the function changes nothing outside</li>
+      <li>Methods that change a list in place return <b>None</b></li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Ask the room to predict both prints before you reveal the comments. Then ask which of the two functions they would rather find in a codebase they did not write, and why (the one that returns: no hidden effect).</p></aside>
+</section>
+
+<section class="slide" id="default-made-once" data-lo="LO1" data-minutes="2" data-n="13" data-session="1">
+  <div class="kicker">The trap that survives code review</div>
+  <h2>A default value is made once, when def runs, and shared by every call</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="example"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">remember</span>(<span class="hljs-params">code, seen=[]</span>):
+    seen.append(code)
+    <span class="hljs-keyword">return</span> seen
+
+<span class="hljs-built_in">print</span>(remember(<span class="hljs-string">&quot;V1&quot;</span>))   <span class="hljs-comment"># [&#x27;V1&#x27;]</span>
+<span class="hljs-built_in">print</span>(remember(<span class="hljs-string">&quot;V2&quot;</span>))   <span class="hljs-comment"># [&#x27;V1&#x27;, &#x27;V2&#x27;]</span></code></pre>
+    <pre class="code" data-file="the usual cure"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">remember</span>(<span class="hljs-params">code, seen=<span class="hljs-literal">None</span></span>):
+    <span class="hljs-keyword">if</span> seen <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+        seen = []
+    seen.append(code)
+    <span class="hljs-keyword">return</span> seen</code></pre>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> The first call looks right, so a test with one call passes. Trace two calls.</div>
+  <aside class="notes"><p>The Python tutorial warns about this under "Default argument values". Point at that page in the sources if asked.</p><p>Sources: docs.python.org tutorial, default argument values.</p></aside>
+</section>
+
+<section class="slide" id="check-aliasing" data-lo="LO1" data-minutes="2" data-n="14" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does the last line print?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-aliasing-q1">
+    <p class="lead"><code>a = [1, 2]</code>, then <code>b = a</code>, then <code>b += [3]</code>, then <code>b = b + [4]</code>, then <code>print(a, b)</code>.</p>
+    <div class="opts">
+      <div class="opt" data-why="Treats b = a as a copy: then += would leave a alone, but b = a only adds a second name" data-k="A">[1, 2] [1, 2, 3, 4]</div>
+      <div class="opt" data-ok data-k="B">[1, 2, 3] [1, 2, 3, 4]</div>
+      <div class="opt" data-why="Treats b = b + [4] as a change in place: + builds a new list and moves b's arrow to it" data-k="C">[1, 2, 3, 4] [1, 2, 3, 4]</div>
+      <div class="opt" data-why="Assumes += rebinds like +: on a list, += extends the same object in place" data-k="D">[1, 2] [1, 2, 4]</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <code>+=</code> extends the one list both names point at; <code>b + [4]</code> makes a new list, so only <code>b</code> moves.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Draw the arrows after each statement. Most errors are A (thinking <code>b = a</code> copies) or C (thinking <code>+</code> changes in place).</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-1" data-auto="lab" data-lab="1.1" data-minutes="50" data-label="Lab 1.1" data-n="15" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.1 · 50 min</div><h2>Paper tracing rounds</h2><p class="lead small">Three timed rounds of three printed programs: predict every line, then check against a real run</p><a class="nb" href="../labs/D1_1_paper_tracing.html">D1_1_paper_tracing.html</a></div><ul class="checklist"><li>Round 1: trace p1 to p3 on paper and write your predictions <span class="min">12 min</span></li><li>Check round 1, trace again where it differs, then run the program <span class="min">6 min</span></li><li>Round 2: trace p4 to p6 <span class="min">14 min</span></li><li>Round 3: trace p7 to p9 <span class="min">14 min</span></li><li>Read your score and explain one surprise to your partner <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Step through p5 in a tracing aid such as Python Tutor and draw its objects at the last line</li></ul></div>
+  <aside class="notes"><p>Hand out the nine programs on paper, or have participants open them in a plain editor. AI-off: no assistant, no interpreter before the prediction. Walk the room in round 1 and ask for the name-and-object table, not the answer.</p><p>At the end, collect the scores the check prints: the share of lines predicted exactly is the outcome's drill score (80% is the bar). Debrief with one surprise per table. The outputs and their reasons are in the answer key.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="16">
+  <div class="kicker">Session 2</div>
+  <h1>Parsons problems and faded examples</h1>
+  <ul class="bullets outcomes"><li>Arrange given lines into a function that passes its tests</li><li>Say why each distractor line breaks the function</li><li>Explain a worked example aloud, then complete a faded copy of it</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="parsons-what" data-lo="LO1" data-minutes="3" data-n="17" data-session="2">
+  <div class="kicker">Parsons problems</div>
+  <h2>A Parsons problem gives you the right lines in the wrong order</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>You choose the <b>order and the structure</b>, not the syntax</li>
+      <li>Every line is real code: you must read each one to place it</li>
+      <li>The function must pass its tests, so a guess shows at once</li>
+      <li>Distractors are lines that look right and are not</li>
+    </ul>
+    <pre class="code" data-file="a tiny one"><code class="language-python">A:     <span class="hljs-keyword">return</span> n
+B: <span class="hljs-keyword">def</span> <span class="hljs-title function_">count_warm</span>(<span class="hljs-params">temps, limit</span>):
+C:         <span class="hljs-keyword">if</span> t &gt; limit:
+D:     n = <span class="hljs-number">0</span>
+E:     <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> temps:
+F:             n += <span class="hljs-number">1</span></code></pre>
+  </div>
+  <aside class="notes"><p>Solve this one with the room: B D E C F A. Ask how they knew D comes before E (the counter must exist before the loop) and how they knew A is not inside the loop (it would return after the first value).</p></aside>
+</section>
+
+<section class="slide" id="distractors" data-lo="LO1" data-minutes="3" data-n="18" data-session="2">
+  <div class="kicker">Distractor lines</div>
+  <h2>A distractor is a near miss that a test can catch</h2>
+  <table class="t small">
+    <tr><th>Right line</th><th>Distractor</th><th>The test that catches it</th></tr>
+    <tr><td><code>if t &gt; limit:</code></td><td><code>if t &gt;= limit:</code></td><td>a value exactly at the limit</td></tr>
+    <tr><td><code>if t is not None:</code></td><td><code>if t:</code></td><td>a real reading of <code>0.0</code></td></tr>
+    <tr><td><code>for i in range(1, len(xs)):</code></td><td><code>for i in range(len(xs)):</code></td><td>the first item, which <code>xs[i - 1]</code> pairs with the last</td></tr>
+    <tr class="hl"><td><code>out = []</code></td><td><code>out = values</code></td><td>the input list after the call</td></tr>
+  </table>
+  <p class="small mt">For each line you leave out, say which test it breaks. That sentence is the skill.</p>
+  <aside class="notes"><p>Four common families of distractor, shown on other functions; the lab uses three of them, and adds wrong signs and wrong starting values. The last row is aliasing again: appending to the list you loop over can loop for ever.</p></aside>
+</section>
+
+<section class="slide" id="faded-examples" data-lo="LO1" data-minutes="3" data-n="19" data-session="2">
+  <div class="kicker">Faded worked examples</div>
+  <h2>Read a complete example, then complete copies with more of it missing</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Example 1</b>complete: read it aloud, line by line</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Example 2</b>the same pattern, two lines blank</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Example 3</b>the same pattern, most lines blank</div>
+  </div>
+  <div class="callout tip mt"><b>Why it works.</b> You copy the structure of the solution, not its text: each blank asks what that line is for.</div>
+  <aside class="notes"><p>In the lab the three examples are the highest temperature, the lowest humidity and the spread. All three skip missing values the same way. Ask: "What does the first example do with None, and why before the comparison?"</p></aside>
+</section>
+
+<section class="slide" id="explain-aloud" data-lo="LO1" data-minutes="3" data-n="20" data-session="2">
+  <div class="kicker">Explaining code aloud</div>
+  <h2>Pairs split the work: one arranges, one explains</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>The arranger</h4><p class="small mb0">Places the lines and writes the order. Does not explain.</p></div>
+    <div class="card c-purple"><h4>The explainer</h4><p class="small mb0">Says what each line does as it is placed, and stops the arranger at any line they cannot explain.</p></div>
+  </div>
+  <ul class="bullets mt">
+    <li>Swap roles after every problem</li>
+    <li>"I don't know what this line is for" is a good sentence: it is where the bug hides</li>
+  </ul>
+  <aside class="notes"><p>Explaining aloud forces the gap between "it looks right" and "I know why it is right" into the open. Walk the room: if the explainer is silent, ask them to read the next line aloud.</p></aside>
+</section>
+
+<section class="slide" id="read-tests-first" data-lo="LO1" data-minutes="3" data-n="21" data-session="2">
+  <div class="kicker">Where to start reading</div>
+  <h2>Read the tests before the code: they say what the code promises</h2>
+  <pre class="code" data-file="tests of a function you have not seen"><code class="language-python"><span class="hljs-keyword">assert</span> median_known([<span class="hljs-number">3.0</span>, <span class="hljs-literal">None</span>, <span class="hljs-number">1.0</span>]) == <span class="hljs-number">2.0</span>
+<span class="hljs-keyword">assert</span> median_known([<span class="hljs-literal">None</span>]) <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>
+<span class="hljs-keyword">assert</span> median_known([]) <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span></code></pre>
+  <ul class="bullets mt">
+    <li>Line 1: missing values are skipped, and the median of two is their mean</li>
+    <li>Lines 2 and 3: no known value gives None, not an error</li>
+    <li>Now you know what to look for in the body</li>
+  </ul>
+  <aside class="notes"><p>In every Parsons problem the tests come with the lines. Ask participants to read them first and to say, before placing any line, what each test rules out.</p></aside>
+</section>
+
+<section class="slide" id="worked-parsons" data-lo="LO1" data-minutes="4" data-n="22" data-session="2">
+  <div class="kicker">Demonstration</div>
+  <h2>Solve one aloud: the lines, the tests, then the order</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="lines"><code class="language-python">A:     <span class="hljs-keyword">return</span> hot
+B:     hot = []
+C: <span class="hljs-keyword">def</span> <span class="hljs-title function_">hot_houses</span>(<span class="hljs-params">temps, limit=<span class="hljs-number">30.0</span></span>):
+D:         <span class="hljs-keyword">if</span> t <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">and</span> t &gt; limit:
+E:     <span class="hljs-keyword">for</span> house, t <span class="hljs-keyword">in</span> temps.items():
+F:             hot.append(house)
+G:     hot = temps
+H:         <span class="hljs-keyword">if</span> t &gt; limit:</code></pre>
+    <pre class="code" data-file="tests"><code class="language-python"><span class="hljs-keyword">assert</span> hot_houses({<span class="hljs-string">&quot;H1&quot;</span>: <span class="hljs-number">31.0</span>, <span class="hljs-string">&quot;H2&quot;</span>: <span class="hljs-literal">None</span>}) == [<span class="hljs-string">&quot;H1&quot;</span>]
+<span class="hljs-keyword">assert</span> hot_houses({}) == []</code></pre>
+  </div>
+  <p class="small mt">Order: C B E D F A. G returns the dictionary itself; H fails on None.</p>
+  <aside class="notes"><p>Do it live: read the tests aloud first, then place C, ask why B and not G, place E, ask why D and not H (the None test). Reveal the order line only at the end. Four minutes.</p></aside>
+</section>
+
+<section class="slide" id="parsons-evidence" data-lo="LO1" data-minutes="2" data-n="23" data-session="2">
+  <div class="kicker">Why drill this way</div>
+  <h2>Reading and ordering code is practice you can check in minutes</h2>
+  <ul class="bullets">
+    <li>A Parsons problem isolates <b>structure</b>: loops, conditions and order, with no typing errors in the way</li>
+    <li>A faded example moves you from reading a solution to producing one, a step at a time</li>
+    <li>Both give an answer the tests can mark at once, so you practise many times in one session</li>
+    <li>Both are the practice an assistant would otherwise do for you</li>
+  </ul>
+  <aside class="notes"><p>Keep this practical. Runestone Academy publishes many Parsons problems with distractors for practice at home; it is a tool example, not an endorsement.</p></aside>
+</section>
+
+<section class="slide" id="check-parsons" data-lo="LO1" data-minutes="3" data-n="24" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which line is the distractor?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-parsons-q1">
+    <p class="lead">A function must return the number of readings strictly above <code>limit</code>, ignoring missing ones (None). Its test includes a reading exactly equal to <code>limit</code> and a reading of None. Which of these lines must be left out?</p>
+    <div class="opts">
+      <div class="opt" data-why="Needed: the counter has to exist before the loop adds to it" data-k="A">n = 0</div>
+      <div class="opt" data-why="Needed: the None test passes only if missing readings are skipped first" data-k="B">if v is not None and v &gt; limit:</div>
+      <div class="opt" data-why="Needed: the function promises a number, so it must return the counter" data-k="C">return n</div>
+      <div class="opt" data-ok data-k="D">if v is not None and v &gt;= limit:</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <code>&gt;=</code> counts the reading equal to the limit, which "strictly above" excludes: the boundary test catches it.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Ask which test catches it (the reading equal to the limit). If someone chose B, ask what <code>None &gt; limit</code> does without the first condition (a TypeError).</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-2" data-auto="lab" data-lab="1.2" data-minutes="50" data-label="Lab 1.2" data-n="25" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.2 · 50 min</div><h2>Parsons problems in pairs</h2><p class="lead small">Four Parsons problems with distractor lines and three faded examples, one partner arranging, one explaining</p><a class="nb" href="../labs/D1_2_parsons_pairs.html">D1_2_parsons_pairs.html</a></div><ul class="checklist"><li>Pair up: one arranges p1, the other explains each line aloud; swap for p2 <span class="min">12 min</span></li><li>p3 and p4, swapping roles; say why each left-out line is wrong <span class="min">14 min</span></li><li>Check the orders and fix any that fail their tests <span class="min">6 min</span></li><li>Faded examples: read example 1 aloud, fill examples 2 and 3 <span class="min">14 min</span></li><li>Name one distractor that looked right and the test that caught it <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Write a Parsons problem for your partner from clean_rows, with two distractors of your own</li></ul></div>
+  <aside class="notes"><p>Pairs, with one arranger and one explainer, swapping after every problem. AI-off. The check assembles the order and runs the tests; it never shows the order. The p3 distractor that appends to the list it loops over never finishes: the check stops it after ten seconds, which is a good debrief point about aliasing.</p><p>Debrief: one distractor that fooled each pair, and the test that caught it.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1" data-n="26">
+  <div class="kicker">Session 3</div>
+  <h1>Finding your way in a codebase</h1>
+  <ul class="bullets outcomes"><li>Find the entry point that a command runs in a multi-file package</li><li>Follow a value through the call path with search and reading alone</li><li>Explain what a module does aloud before changing it</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="python-m" data-lo="LO1 LO3" data-minutes="3" data-n="27" data-session="3">
+  <div class="kicker">Entry points</div>
+  <h2>The command a person types tells you which file runs first</h2>
+  <table class="t small">
+    <tr><th>Command</th><th>Runs first</th></tr>
+    <tr><td><code>python tool.py</code></td><td><code>tool.py</code>, from the top</td></tr>
+    <tr><td><code>python -m tool</code> (a package)</td><td><code>tool/__main__.py</code></td></tr>
+    <tr><td><code>python -m tool.sub</code></td><td><code>tool/sub.py</code></td></tr>
+    <tr class="hl"><td>an installed command <code>tool</code></td><td>the function named in the project's metadata</td></tr>
+  </table>
+  <p class="small mt">Then look for the guard <code>if __name__ == "__main__":</code> and the function it calls: that is where the work starts.</p>
+  <aside class="notes"><p>Open any package from your own work, or the standard library's <code>json</code> package, and show its <code>__main__.py</code>. Do not open the lab's codebase: finding its entry point is question 1 of the lab.</p></aside>
+</section>
+
+<section class="slide" id="imports-are-a-map" data-lo="LO1" data-minutes="3" data-n="28" data-session="3">
+  <div class="kicker">The map</div>
+  <h2>The import lines of each file are a map of who uses whom</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="terminal"><code class="language-bash">grep -n <span class="hljs-string">&quot;^from\|^import&quot;</span> pkg/*.py
+grep -n <span class="hljs-string">&quot;def &quot;</span> pkg/*.py
+grep -rn <span class="hljs-string">&quot;THRESHOLD&quot;</span> pkg</code></pre>
+    <ul class="bullets">
+      <li>The first line lists every dependency, file by file</li>
+      <li>The second lists every function and where it lives</li>
+      <li>The third finds where a name is defined and every place it is used</li>
+      <li>On Windows without Git Bash: your editor's search, or <code>findstr /n</code></li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Run these on a small package you know. The point is speed: in two minutes you have a list of files, functions and dependencies, before reading any body.</p></aside>
+</section>
+
+<section class="slide" id="follow-one-value" data-lo="LO1 LO3" data-minutes="3" data-n="29" data-session="3">
+  <div class="kicker">Reading with a question</div>
+  <h2>Follow one value from where it is printed back to where it is made</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · The output</b>find the format string that prints it</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · The key</b>which dictionary key or variable fills it</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>3 · The maker</b>the function that sets that key</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>4 · Its inputs</b>where those come from, one level at a time</div>
+  </div>
+  <div class="callout tip mt"><b>Read with a question.</b> "Where does this number come from?" is answered in minutes; "how does this package work?" is never finished.</div>
+  <aside class="notes"><p>Demonstrate on the report's <code>notes</code> line, which the lab does not ask about: from the format string in <code>report.py</code>, to <code>len(notes)</code>, to <code>clean_rows</code>. Stop there; the water figure is the lab's.</p></aside>
+</section>
+
+<section class="slide" id="call-path" data-lo="LO1" data-minutes="3" data-n="30" data-session="3">
+  <div class="kicker">A call path</div>
+  <h2>A call path names each function between the command and the line</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="callpath.txt of an invented package"><code>shop/__main__.py:main
+shop/orders.py:load_orders
+shop/money.py:parse_amount</code></pre>
+    <ul class="bullets">
+      <li>One line per call, from the outside in</li>
+      <li>Each line is a <b>file</b> and a <b>function</b></li>
+      <li>The last line is where the value is computed</li>
+      <li>Later, a traceback prints the same path for you, when something fails</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Make the link to Day 2: a traceback is a call path the computer writes at the moment of failure. Today you write it by reading, so tomorrow the traceback looks familiar.</p></aside>
+</section>
+
+<section class="slide" id="explain-a-module" data-lo="LO1" data-minutes="3" data-n="31" data-session="3">
+  <div class="kicker">Explaining code aloud</div>
+  <h2>Explain a module in three sentences before you change it</h2>
+  <ol class="bullets">
+    <li><b>What it is for</b>: one sentence a non-programmer would understand</li>
+    <li><b>What goes in and what comes out</b>: its functions' arguments and returns</li>
+    <li><b>What it assumes</b>: the order of rows, a unit, a column that must exist</li>
+  </ol>
+  <div class="callout warn mt"><b>What goes wrong.</b> The third sentence is the one people skip, and it is where most faults hide: an assumption that a later file breaks.</div>
+  <aside class="notes"><p>Do it once for a module of your choice. In the lab each participant explains two answers to a partner, who points at the code while they speak.</p></aside>
+</section>
+
+<section class="slide" id="top-down-bottom-up" data-lo="LO1" data-minutes="3" data-n="32" data-session="3">
+  <div class="kicker">Two ways in</div>
+  <h2>Read top down to see the plan, bottom up to see what a line really does</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Top down</h4><p class="small mb0">Start at the entry point and read only the names of the functions it calls. You get the plan of the program in a minute.</p></div>
+    <div class="card c-coral"><h4>Bottom up</h4><p class="small mb0">Start at one line and trace its inputs by hand. You get the truth about that line, whatever the names promise.</p></div>
+  </div>
+  <p class="small mt">Switch when the plan stops answering your question. A function called <code>clean</code> may not clean what you think.</p>
+  <aside class="notes"><p>A name is a claim by the author, not a fact. Ask the room for an example from their own work of a function whose name lied.</p></aside>
+</section>
+
+<section class="slide" id="predict-the-failure" data-lo="LO1 LO3" data-minutes="3" data-n="33" data-session="3">
+  <div class="kicker">From reading to debugging</div>
+  <h2>Predict where an odd input would fail before you try it</h2>
+  <ul class="bullets">
+    <li>An empty file, a missing cell, a row out of order, a value at the limit</li>
+    <li>Trace the odd input through the call path on paper and name the line that fails</li>
+    <li>Then run it: a correct prediction means you understand the code; a wrong one shows you where you do not</li>
+  </ul>
+  <div class="callout tip mt"><b>In the lab.</b> Question 6 asks you to predict one failure by reading, then test it.</div>
+  <aside class="notes"><p>This is the bridge to session 4: a prediction you can test is a hypothesis. Keep the specific odd input for question 6 to the lab.</p></aside>
+</section>
+
+<section class="slide" id="check-entry-point" data-lo="LO1" data-minutes="3" data-n="34" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where do you start reading?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-entry-point-q1">
+    <p class="lead">A colleague runs <code>python -m invoices summary march</code>. The package <code>invoices/</code> has <code>__init__.py</code>, <code>__main__.py</code>, <code>load.py</code>, <code>summary.py</code> and <code>tests/</code>. The printed total is wrong. Which file do you open first?</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">invoices/__main__.py, to see what the command calls</div>
+      <div class="opt" data-why="Assumes the word summary in the command names a file: it is an argument that __main__ reads, and may lead elsewhere" data-k="B">invoices/summary.py, because the command says summary</div>
+      <div class="opt" data-why="Treats __init__ as the entry point: -m on a package runs __main__.py, after __init__ has only been imported" data-k="C">invoices/__init__.py, because it runs first</div>
+      <div class="opt" data-why="Starts from the code that checks, not the code that runs: useful later, but it does not show what this command did" data-k="D">the tests/ folder, to see what is checked</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <code>python -m</code> on a package runs its <code>__main__.py</code>; from there the call path leads to the line that makes the total.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. B is tempting and often right by luck; the point is to follow the call, not the name. C: <code>__init__.py</code> is imported first, but the command's work is in <code>__main__.py</code>.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-3" data-auto="lab" data-lab="1.3" data-minutes="50" data-label="Lab 1.3" data-n="35" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.3 · 50 min</div><h2>From the command to the line</h2><p class="lead small">Addition: map the report codebase by reading, write the call path of the water figure, and explain it aloud</p><a class="nb" href="../labs/D1_3_command_to_line.html">D1_3_command_to_line.html</a></div><ul class="checklist"><li>Start the lab, run the report once and list the files <span class="min">5 min</span></li><li>Find the entry point and answer questions 1 and 2 <span class="min">10 min</span></li><li>Follow the data with search and reading: questions 3 to 5 <span class="min">15 min</span></li><li>Write the call path of the water figure in callpath.txt <span class="min">8 min</span></li><li>Predict question 6, then explain two answers aloud to your partner <span class="min">8 min</span></li><li>Check the lab <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Draw the module map: which file imports which, and which function the command never calls</li></ul></div>
+  <aside class="notes"><p>This lab is an addition to the entry's list: it prepares the bug hunt by mapping the same codebase, here without its defects. AI-off; grep and the editor's search are allowed, the debugger is not (Day 2).</p><p>The check records the real calls while the report runs and tests the call path against them. Debrief: two pairs explain their call path aloud; ask what the water function assumes about the order of rows.</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="36">
+  <div class="kicker">Session 4</div>
+  <h1>Reproduce, shrink, isolate, fix</h1>
+  <ul class="bullets outcomes"><li>Reproduce a reported fault with one command and shrink it to a few rows</li><li>Isolate a fault by halving the input and the code, testing one hypothesis at a time</li><li>Fix a defect and add a regression check that failed before the fix</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="the-method" data-lo="LO3" data-minutes="3" data-n="37" data-session="4">
+  <div class="kicker">A repeatable method</div>
+  <h2>Six steps turn a bug report into a fix you can defend</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Reproduce</b>one command, every time</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Isolate</b>shrink the input, halve the code</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Hypothesise</b>one cause you can test</div>
+    <div class="arrow">→</div>
+    <div class="step c-amber"><b>Test</b>an experiment that could prove it wrong</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Fix</b>the cause, not the symptom</div>
+    <div class="arrow">→</div>
+    <div class="step c-green"><b>Guard</b>a regression check</div>
+  </div>
+  <div class="callout tip mt"><b>Write it down as you go.</b> The log is the evidence of method, wrong hypotheses included.</div>
+  <aside class="notes"><p>Every step has a slide. Stress the loop: a test that rules a hypothesis out sends you back to hypothesise, and that is progress, not failure.</p></aside>
+</section>
+
+<section class="slide" id="reproduce" data-lo="LO3" data-minutes="2" data-n="38" data-session="4">
+  <div class="kicker">Step 1 · Reproduce</div>
+  <h2>A fault you cannot reproduce on demand cannot be fixed with confidence</h2>
+  <ul class="bullets">
+    <li>Turn the report into <b>one command</b> that shows the wrong output every time</li>
+    <li>Write down what it prints and what it should print</li>
+    <li>If it fails only sometimes, find what differs between runs: the input, the order, the time</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Fixing what you think the reporter meant. Reproduce their exact words first.</div>
+  <aside class="notes"><p>Ask: "The manager says the notes go on for a whole screen. What is your one command?" Leave the answer to the lab.</p></aside>
+</section>
+
+<section class="slide" id="shrink" data-lo="LO3" data-minutes="3" data-n="39" data-session="4">
+  <div class="kicker">Step 2 · Shrink</div>
+  <h2>The smallest failing input points at the fault</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="an invented example: 2,000 rows, wrong mean"><code class="language-python">rows = load(<span class="hljs-string">&quot;week.csv&quot;</span>)        <span class="hljs-comment"># fails</span>
+rows = rows[:<span class="hljs-number">1000</span>]             <span class="hljs-comment"># still fails?</span>
+rows = rows[:<span class="hljs-number">500</span>]              <span class="hljs-comment"># still fails?</span>
+...
+rows = [{<span class="hljs-string">&quot;temp&quot;</span>: <span class="hljs-string">&quot;9.5&quot;</span>},
+        {<span class="hljs-string">&quot;temp&quot;</span>: <span class="hljs-string">&quot;10.0&quot;</span>}]      <span class="hljs-comment"># two rows fail</span></code></pre>
+    <ul class="bullets">
+      <li>Cut the input in half and keep the half that still fails</li>
+      <li>Stop when every row left is needed</li>
+      <li>Two rows that fail tell you more than two thousand</li>
+      <li>The shrunk case becomes your regression check</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The invented example: a maximum computed on text, where "9.5" is greater than "10.0". With two rows the cause is almost visible. This is not one of the lab's defects.</p></aside>
+</section>
+
+<section class="slide" id="halve-input" data-lo="LO3" data-minutes="3" data-n="40" data-session="4">
+  <div class="kicker">Step 3 · Isolate the input</div>
+  <h2>Halving finds one bad item among a thousand in about ten tries</h2>
+  <div class="cols cols-2">
+    <div class="stat center"><div class="big">10</div><div class="lbl">halvings narrow 1,000 items to one (2 to the 10th is 1,024)</div></div>
+    <ul class="bullets">
+      <li>Run on the first half of the files; then on the half of that half that fails</li>
+      <li>Two halves that both fail: each holds a bad item, or the fault needs something they share</li>
+      <li>Neither half fails: the fault needs items from both halves, such as an order or a state carried between files</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The third bullet is the subtle one and matters in the lab: a fault that appears only when files run one after another in the same process points at state that survives between calls.</p></aside>
+</section>
+
+<section class="slide" id="halve-code" data-lo="LO3" data-minutes="3" data-n="41" data-session="4">
+  <div class="kicker">Step 3 · Isolate the code</div>
+  <h2>Check the data at the halfway point of the pipeline</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>load</b>rows right?</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>clean</b>rows right?</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>summarise</b>numbers right?</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>format</b>text right?</div>
+  </div>
+  <ul class="bullets mt">
+    <li>Print or assert the value between two stages: right there means the fault is later; wrong means earlier</li>
+    <li>Each check halves the code left to read</li>
+  </ul>
+  <aside class="notes"><p>This is the same halving as for input, applied to the stages. One <code>print(len(rows))</code> between load and clean answers "did a row go missing before cleaning?" in one run.</p></aside>
+</section>
+
+<section class="slide" id="hypothesis-log" data-lo="LO3" data-minutes="3" data-n="42" data-session="4">
+  <div class="kicker">Steps 4 and 5 · Hypothesise and test</div>
+  <h2>Each hypothesis gets one test that could prove it wrong</h2>
+  <table class="t small">
+    <tr><th>Hypothesis</th><th>Test</th><th>Result</th></tr>
+    <tr><td>1. the file has a malformed number</td><td>print the rows near the failure</td><td>ruled out: the cells are well formed</td></tr>
+    <tr><td>2. the comparison works on text</td><td><code>print(type(row["temp"]))</code></td><td>kept: <code>&lt;class 'str'&gt;</code></td></tr>
+  </table>
+  <p class="small mt">Ruling a hypothesis out is progress. Write it in the log, with the test.</p>
+  <aside class="notes"><p>The example continues the invented "9.5 versus 10.0" case. In the lab's log template these are the Hypotheses and Tests fields. Wrong hypotheses stay in the log: they are evidence of method, and the assessment looks for them.</p></aside>
+</section>
+
+<section class="slide" id="regression-check" data-lo="LO3" data-minutes="3" data-n="43" data-session="4">
+  <div class="kicker">Step 6 · Fix, then guard</div>
+  <h2>A regression check fails before the fix and passes after it</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="checks/check_regressions.py (invented example)"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">check_max_compares_numbers</span>():
+    rows = [{<span class="hljs-string">&quot;temp&quot;</span>: <span class="hljs-number">9.5</span>}, {<span class="hljs-string">&quot;temp&quot;</span>: <span class="hljs-number">10.0</span>}]
+    <span class="hljs-keyword">assert</span> highest(rows) == <span class="hljs-number">10.0</span></code></pre>
+    <ol class="bullets">
+      <li>Write the check from the shrunk case</li>
+      <li>Run it on the unfixed code: it must <b>fail</b></li>
+      <li>Fix the cause</li>
+      <li>Run it again: it must pass, and so must every other check</li>
+    </ol>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> A check written after the fix often passes on the old code too, and then it guards nothing.</div>
+  <aside class="notes"><p>The codebase's checks are plain functions with <code>assert</code>, run by <code>python run_checks.py</code>. Test frameworks and fixtures belong to FND-PRG-104; here one function per defect is enough.</p></aside>
+</section>
+
+<section class="slide" id="traceback-recap" data-lo="LO2 LO3" data-minutes="1" data-n="44" data-session="4">
+  <div class="kicker">Recap from FND-PRG-101</div>
+  <h2>A traceback's last line names the error; the lines above it name the path</h2>
+  <p class="lead">Read it from the bottom: the error type and message, then the last frame in your own code. Session 2.2 goes further.</p>
+  <aside class="notes"><p>One minute: participants need this for the lab and know it from FND-PRG-101. Tomorrow's session 2 covers chained exceptions and the difference between where an error surfaces and where it was made.</p></aside>
+</section>
+
+<section class="slide" id="check-method" data-lo="LO3" data-minutes="2" data-n="45" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>What is the next step?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-method-q1">
+    <p class="lead">A report of six files prints a wrong total for one house. You can reproduce it with one command. You suspect the cleaning step but have not checked anything yet. What do you do next?</p>
+    <div class="opts">
+      <div class="opt" data-why="Changes code before isolating the fault: if the guess is wrong, you now have two problems and no evidence" data-k="A">Rewrite the cleaning step more carefully, since that is where you suspect the fault</div>
+      <div class="opt" data-why="Guards before you know what to guard: a check of the whole report does not say which stage is wrong" data-k="B">Write a regression check for the whole report before touching anything else</div>
+      <div class="opt" data-ok data-k="C">Run that house's file alone, printing the rows before and after cleaning</div>
+      <div class="opt" data-why="Moves the problem: the fault may lie in any stage, and a new run of all six files adds nothing you do not know" data-k="D">Run all six files again with more output</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Isolating comes before fixing: one file and one check between two stages tell you whether the suspicion holds.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Then link to the lab: three bug reports, one log entry each.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-4" data-auto="lab" data-lab="1.4" data-minutes="50" data-label="Lab 1.4" data-n="46" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.4 · 50 min</div><h2>Seeded-bug hunt in a synthetic sensor-data codebase</h2><p class="lead small">Three bug reports traced to their defects, each fixed, guarded by a regression check and logged</p><a class="nb" href="../labs/D1_4_seeded_bug_hunt.html">D1_4_seeded_bug_hunt.html</a></div><ul class="checklist"><li>Read the three reports; reproduce each with one command <span class="min">8 min</span></li><li>Shrink each failing case to a few rows <span class="min">8 min</span></li><li>Hypothesise and test by halving input and code; log each test <span class="min">16 min</span></li><li>A regression check per defect: see it fail, then fix <span class="min">12 min</span></li><li>Run all checks, finish the log, check the lab <span class="min">6 min</span></li><li class="stretch">✱ Stretch: Run each file alone: which defect shows in every file, which in one only?</li></ul></div>
+  <aside class="notes"><p>AI-off. Hand out nothing beyond the bug reports. Walk the room with one question: "What is your current hypothesis, and what test could prove it wrong?" A participant without a hypothesis is guessing; send them back to shrinking.</p><p>The log of this lab is part of the assessed debugging log (30%), with those of labs 2.1 and 2.3: copy each participant's <code>1.4/DEBUG_LOG.md</code> when the lab ends; that copy is the one marked. Debrief after the copy only: the defects and their shrunk cases are in the answer key; the model log entries are in the trainer pack.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="1" data-n="47" data-session="4">
+  <div class="kicker">Day 1 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Predict before you run</h4><p class="small mb0">A name points at an object; trace the arrows, then let the run mark you.</p></div>
+    <div class="card c-coral"><h4>Read with a question</h4><p class="small mb0">From the command to the line, one call at a time, and say it aloud.</p></div>
+    <div class="card c-purple"><h4>Method over hunches</h4><p class="small mb0">Reproduce, shrink, halve, test one hypothesis, fix, and guard it.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each table for the one trap of the day they will look for first in code they did not write.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-n="48" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 2: hunt with method and tools</h2>
+  <p class="lead">Before then, 30 minutes of guided self-study: reread your lab 1.4 log and plan the next test for each defect, write one faded example for a colleague, and read the "Bisect run" section of <code>git help bisect</code>.</p>
+  <aside class="notes"><p>The self-study is in <code>labs/self-study/README.md</code>. The assessed lab 1.4 log is the copy you took at the end of the session; anything added at home is practice and is not marked. Tomorrow: bisection, tracebacks, the debugger, and the assistants session; then the supervised practical.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T14:14:43Z","version":"2027.1.0","commit":"dfd8cc1"},"course":{"id":"fnd-prg-106","code":"FND-PRG-106","title":"Code Reading and Debugging without Assistance","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-106/","repo":"SDAIAAcademy/fnd-prg-106","home":"../index.html"},"deck":{"id":"day1","kind":"day","day":1,"label":"Day 1","title":"Read before you run","prev":null,"next":"day2.html","md":"day1.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Predict the output","slide":"s1","outcomes":["Predict the output of a program before running it, line by line","Keep a table of names and the objects they point at while tracing","Spot aliasing, a shared default and a changed argument in printed code"],"minutes":75,"lab":{"id":"1.1","title":"Paper tracing rounds","minutes":50,"href":"../labs/D1_1_paper_tracing.html"}},{"n":2,"label":"Session 2","title":"Parsons problems and faded examples","slide":"s2","outcomes":["Arrange given lines into a function that passes its tests","Say why each distractor line breaks the function","Explain a worked example aloud, then complete a faded copy of it"],"minutes":75,"lab":{"id":"1.2","title":"Parsons problems in pairs","minutes":50,"href":"../labs/D1_2_parsons_pairs.html"}},{"n":3,"label":"Session 3","title":"Finding your way in a codebase","slide":"s3","outcomes":["Find the entry point that a command runs in a multi-file package","Follow a value through the call path with search and reading alone","Explain what a module does aloud before changing it"],"minutes":75,"lab":{"id":"1.3","title":"From the command to the line","minutes":50,"href":"../labs/D1_3_command_to_line.html"}},{"n":4,"label":"Session 4","title":"Reproduce, shrink, isolate, fix","slide":"s4","outcomes":["Reproduce a reported fault with one command and shrink it to a few rows","Isolate a fault by halving the input and the code, testing one hypothesis at a time","Fix a defect and add a regression check that failed before the fix"],"minutes":75,"lab":{"id":"1.4","title":"Seeded-bug hunt in a synthetic sensor-data codebase","minutes":50,"href":"../labs/D1_4_seeded_bug_hunt.html"}}],"slides":[{"id":"title","n":1,"title":"Read before you run","kind":"title","session":0,"hash":"31cce0a3","md":"#### [day1#title] Read before you run\n\n*SDAIA Academy · Code Reading and Debugging without Assistance*\n\nDay 1: Tracing, Parsons problems, a codebase map and a method for hunting defects\n\nData & AI Foundations Track · 2 teaching days · 4 sessions · 4 labs · FND-PRG-106","notes":"Welcome the room and introduce yourself. Ask one calibrating question: \"Who has fixed a bug this month without asking an assistant or a colleague?\" The answers set the pace of sessions 1 and 4.\n\nThe rhythm of Day 1: four sessions of 75 minutes, each about 25 minutes of slides and demonstration, then a 50-minute lab. Breaks are yours: press B.","minutes":1,"lo":[]},{"id":"agenda","n":2,"title":"Read before you run","kind":"content","session":0,"hash":"655e0bfe","md":"#### [day1#agenda] Read before you run\n\n*Today*\n\n- **Session 1 · Predict the output**: Trace programs of 20 to 60 lines by hand: names, objects, scope and mutation\n- **Session 2 · Parsons problems and faded examples**: Order given lines into a working function, leave out the distractors, and fill faded examples\n- **Session 3 · Finding your way in a codebase**: From the command a person types to the line that computes a number, across several files\n- **Session 4 · Reproduce, shrink, isolate, fix**: A repeatable method for defects: reproduce, shrink, isolate by halving, hypothesise, test, fix, add a check","notes":"","minutes":1,"lo":[]},{"id":"the-case","n":3,"title":"A small codebase turns sensor files into a daily report","kind":"content","session":0,"hash":"68e9ebc4","md":"#### [day1#the-case] A small codebase turns sensor files into a daily report\n\n*The case for two days*\n\n- A **greenhouse grower** runs six houses, **GH-A to GH-F**, one logger each\n- Every 15 minutes a logger records temperature, humidity, soil moisture and a water counter\n- The analyst's package `ghreport` makes one report per house\n- Bug reports come from the growing manager and the irrigation technician\n\n- **By the end of Day 2.** You read code you did not write, predict it, and fix its faults alone, with a log.\n\n> **Synthetic.** The grower, its houses, files and history are invented; people appear as roles only.","notes":"Tell the story in one minute. The grower has no name on purpose: it is one of many growers, and nothing here describes a real one. The dryness threshold (25 % soil moisture) and the plausibility limits are the grower's own rules in the code, not an industry standard.","minutes":2,"lo":["LO1","LO3"]},{"id":"setup-check","n":4,"title":"Two tools and one command prove the laptop is ready","kind":"content","session":0,"hash":"56105dca","md":"#### [day1#setup-check] Two tools and one command prove the laptop is ready\n\n*Setup check*\n\n```bash\n# file: terminal\ngit --version\nuv --version\nuv run labs/kit/lab.py setup\ncd ../debug-labs\nuv run lab.py list\n```\n\n- **Git**, any recent version: the bisection lab on Day 2 uses it\n- **uv**: it brings Python 3.11 or later, so nothing else to install\n- A terminal: Git Bash, PowerShell, or the terminal on macOS or Linux\n- The last command lists the eight labs\n\n> **Pre-work done?** The self-study asked you to trace one program at home. Keep it open: session 1 starts from it.","notes":"Run this while people arrive. The workspace goes beside the course folder; on Windows keep the path short (`setup --to` another folder). No key, no account and no model are needed for any lab.\n\nIf `uv run` is slow the first time, it is fetching Python once; later runs are fast.","minutes":2,"lo":[]},{"id":"assistants-off","n":5,"title":"Assistants stay off until the last session","kind":"content","session":0,"hash":"cf8bd779","md":"#### [day1#assistants-off] Assistants stay off until the last session\n\n*The rule of the workshop*\n\n- **Every drill, lab and the practical.** No assistant and no tutor. Your reading, your experiments, your log.\n- **Session 2.4 only.** After an unaided attempt, you compare what an AI tutor does to your thinking.\n\nReading and debugging are the skills most at risk when practice is handed to an assistant. Session 2.4 shows the evidence.","notes":"Say why without lecturing: these two days are practice, and practice that an assistant does for you does not stay with you. The final session looks at two trials. If someone uses an assistant during a lab, ask them to start the lab again with `--discard`.","minutes":1,"lo":["LO5"]},{"id":"s1","n":6,"title":"Predict the output","kind":"section","session":1,"hash":"cfcdc912","md":"#### [day1#s1] Predict the output\n\n*Session 1*\n\n- Predict the output of a program before running it, line by line\n- Keep a table of names and the objects they point at while tracing\n- Spot aliasing, a shared default and a changed argument in printed code","notes":"","minutes":1,"lo":["LO1"]},{"id":"predict-then-run","n":7,"title":"Predict first, then let the computer mark you","kind":"content","session":1,"hash":"1c010c31","md":"#### [day1#predict-then-run] Predict first, then let the computer mark you\n\n*The drill*\n\n1. **1 · Read** the whole program once, without a pen\n2. **2 · Trace** line by line, keeping a table of names\n3. **3 · Write** every line you expect it to print\n4. **4 · Run** and explain each difference\n\n> **What goes wrong.** Running first and explaining afterwards feels like learning, but it trains you to accept output, not to predict it.","notes":"The order matters: the prediction is the exercise, the run is only the marker. In the lab the check tells you where your first wrong line is, never what the right line is.","minutes":2,"lo":["LO1"]},{"id":"state-table","n":8,"title":"A trace table records each name and its value after each line","kind":"content","session":1,"hash":"d77bc0b4","md":"#### [day1#state-table] A trace table records each name and its value after each line\n\n*Recap from FND-PRG-101*\n\n```python\n# file: trace me\ntotal = 0\nfor v in [3, 5, 2]:\n    if v > 2:\n        total += v\nprint(total)\n```\n\n| After line | v | total |\n| --- | --- | --- |\n| 1 |  | 0 |\n| 4 (v is 3) | 3 | 3 |\n| 4 (v is 5) | 5 | 8 |\n| 3 (v is 2) | 2 | 8 |\n| 5 | 2 | prints 8 |\n\nFND-PRG-101 traced programs of 10 to 30 lines. Here they grow to 60 lines and add three traps: aliasing, scope and mutation.","notes":"One minute: this is the prerequisite, not new teaching. Point out that the loop variable keeps its last value after the loop. Then move on to what is new.","minutes":2,"lo":["LO1"]},{"id":"names-and-objects","n":9,"title":"A name points at an object; assignment moves the arrow, it never copies","kind":"content","session":1,"hash":"36fc2eca","md":"#### [day1#names-and-objects] A name points at an object; assignment moves the arrow, it never copies\n\n*The model behind every trap*\n\n```python\n# file: example\nlevels = [40, 38]\nspare = levels          # a second arrow\nspare.append(35)        # changes the one list\nprint(levels)           # [40, 38, 35]\nspare = [0]             # moves the arrow only\nprint(levels)           # [40, 38, 35]\n```\n\n- Two names, **one list**: a change through either is seen by both\n- `spare = [0]` rebinds `spare`; `levels` is untouched\n- `list(x)`, `x[:]` or `dict(x)` make a new object, one level deep\n- Numbers and strings cannot change, so sharing them never surprises","notes":"Draw it on the board: two names, two arrows, one box. Then redraw after `spare = [0]`. This drawing is what participants should do on paper in the lab.\n\nAsk: \"What would `levels is spare` print after line 3? After line 5?\" (True, then False.)","minutes":3,"lo":["LO1"]},{"id":"aliasing-in-containers","n":10,"title":"A container can hold the same object twice","kind":"content","session":1,"hash":"372aa920","md":"#### [day1#aliasing-in-containers] A container can hold the same object twice\n\n*Aliasing*\n\n- **One object, three places.**\n  ```python\n  blank = {\"ok\": 0}\n  week = [blank] * 3\n  week[0][\"ok\"] = 7\n  print(week[2][\"ok\"])    # 7\n  ```\n- **Three objects.**\n  ```python\n  week = [{\"ok\": 0} for _ in range(3)]\n  week[0][\"ok\"] = 7\n  print(week[2][\"ok\"])    # 0\n  ```\n\n> **Trace it.** When a list is made with `*` or filled with one name, ask how many objects exist, not how many slots.","notes":"The same trap appears in the lab with a different shape. Do not point at the lab's programs; let them find it.","minutes":2,"lo":["LO1"]},{"id":"scope-rule","n":11,"title":"Assigning to a name inside a function makes it local, unless you say otherwise","kind":"content","session":1,"hash":"f4fca26b","md":"#### [day1#scope-rule] Assigning to a name inside a function makes it local, unless you say otherwise\n\n*Scope*\n\n| Inside the function you write | The name is |\n| --- | --- |\n| only reads `threshold` | found outside: local, then enclosing, then global, then built-in |\n| `threshold = 30` | a new local name; the outer one is untouched |\n| `global threshold`, then assigns | the module's name, changed for everyone |\n| `nonlocal seen`, then assigns | the enclosing function's name, kept between calls of the inner one |\n\nA function that both reads and then assigns the same outer name without `global` fails with `UnboundLocalError`.","notes":"Demonstrate the last line: a function that prints `x` and then sets `x = 1`. Python decides at compile time that `x` is local in the whole function, so the print fails. That surprises everyone once.","minutes":2,"lo":["LO1"]},{"id":"mutation-through-parameter","n":12,"title":"A function receives the caller's object, not a copy of it","kind":"content","session":1,"hash":"3b3f52c2","md":"#### [day1#mutation-through-parameter] A function receives the caller's object, not a copy of it\n\n*Mutation*\n\n```python\n# file: example\ndef drop_negatives(values):\n    values[:] = [v for v in values if v >= 0]\n\ndef without_negatives(values):\n    return [v for v in values if v >= 0]\n\nflow = [4, -1, 6]\nwithout_negatives(flow)\nprint(flow)          # [4, -1, 6]\ndrop_negatives(flow)\nprint(flow)          # [4, 6]\n```\n\n- `values[:] = ...`, `.append`, `.sort`, `.clear` change the caller's list\n- `values = ...` inside the function changes nothing outside\n- Methods that change a list in place return **None**","notes":"Ask the room to predict both prints before you reveal the comments. Then ask which of the two functions they would rather find in a codebase they did not write, and why (the one that returns: no hidden effect).","minutes":2,"lo":["LO1"]},{"id":"default-made-once","n":13,"title":"A default value is made once, when def runs, and shared by every call","kind":"content","session":1,"hash":"cfb66207","md":"#### [day1#default-made-once] A default value is made once, when def runs, and shared by every call\n\n*The trap that survives code review*\n\n```python\n# file: example\ndef remember(code, seen=[]):\n    seen.append(code)\n    return seen\n\nprint(remember(\"V1\"))   # ['V1']\nprint(remember(\"V2\"))   # ['V1', 'V2']\n```\n\n```python\n# file: the usual cure\ndef remember(code, seen=None):\n    if seen is None:\n        seen = []\n    seen.append(code)\n    return seen\n```\n\n> **What goes wrong.** The first call looks right, so a test with one call passes. Trace two calls.","notes":"The Python tutorial warns about this under \"Default argument values\". Point at that page in the sources if asked.\n\nSources: docs.python.org tutorial, default argument values.","minutes":2,"lo":["LO1"]},{"id":"check-aliasing","n":14,"title":"What does the last line print?","kind":"quiz","session":1,"hash":"1d976b61","md":"#### [day1#check-aliasing] What does the last line print?\n\n*Checkpoint*\n\n**Question:** `a = [1, 2]`, then `b = a`, then `b += [3]`, then `b = b + [4]`, then `print(a, b)`.\n\n- A. [1, 2] [1, 2, 3, 4]\n- B. [1, 2, 3] [1, 2, 3, 4]\n- C. [1, 2, 3, 4] [1, 2, 3, 4]\n- D. [1, 2] [1, 2, 4]","notes":"Answer: B. Draw the arrows after each statement. Most errors are A (thinking `b = a` copies) or C (thinking `+` changes in place).","minutes":2,"lo":["LO1"]},{"id":"lab-1-1","n":15,"title":"Paper tracing rounds","kind":"lab","session":1,"hash":"5ee2fc38","md":"#### [day1#lab-1-1] Paper tracing rounds\n\nLab 1.1 · 50 min\n\nThree timed rounds of three printed programs: predict every line, then check against a real run\n\n[D1_1_paper_tracing.html](https://sdaiaacademy.github.io/fnd-prg-106/labs/D1_1_paper_tracing.html)\n\n- [ ] Round 1: trace p1 to p3 on paper and write your predictions (12 min)\n- [ ] Check round 1, trace again where it differs, then run the program (6 min)\n- [ ] Round 2: trace p4 to p6 (14 min)\n- [ ] Round 3: trace p7 to p9 (14 min)\n- [ ] Read your score and explain one surprise to your partner (4 min)\n- [ ] ✱ Stretch: Step through p5 in a tracing aid such as Python Tutor and draw its objects at the last line","notes":"Hand out the nine programs on paper, or have participants open them in a plain editor. AI-off: no assistant, no interpreter before the prediction. Walk the room in round 1 and ask for the name-and-object table, not the answer.\n\nAt the end, collect the scores the check prints: the share of lines predicted exactly is the outcome's drill score (80% is the bar). Debrief with one surprise per table. The outputs and their reasons are in the answer key.","minutes":50,"lo":[]},{"id":"s2","n":16,"title":"Parsons problems and faded examples","kind":"section","session":2,"hash":"e1f49b24","md":"#### [day1#s2] Parsons problems and faded examples\n\n*Session 2*\n\n- Arrange given lines into a function that passes its tests\n- Say why each distractor line breaks the function\n- Explain a worked example aloud, then complete a faded copy of it","notes":"","minutes":1,"lo":["LO1"]},{"id":"parsons-what","n":17,"title":"A Parsons problem gives you the right lines in the wrong order","kind":"content","session":2,"hash":"7070322c","md":"#### [day1#parsons-what] A Parsons problem gives you the right lines in the wrong order\n\n*Parsons problems*\n\n- You choose the **order and the structure**, not the syntax\n- Every line is real code: you must read each one to place it\n- The function must pass its tests, so a guess shows at once\n- Distractors are lines that look right and are not\n\n```python\n# file: a tiny one\nA:     return n\nB: def count_warm(temps, limit):\nC:         if t > limit:\nD:     n = 0\nE:     for t in temps:\nF:             n += 1\n```","notes":"Solve this one with the room: B D E C F A. Ask how they knew D comes before E (the counter must exist before the loop) and how they knew A is not inside the loop (it would return after the first value).","minutes":3,"lo":["LO1"]},{"id":"distractors","n":18,"title":"A distractor is a near miss that a test can catch","kind":"content","session":2,"hash":"917c3762","md":"#### [day1#distractors] A distractor is a near miss that a test can catch\n\n*Distractor lines*\n\n| Right line | Distractor | The test that catches it |\n| --- | --- | --- |\n| `if t > limit:` | `if t >= limit:` | a value exactly at the limit |\n| `if t is not None:` | `if t:` | a real reading of `0.0` |\n| `for i in range(1, len(xs)):` | `for i in range(len(xs)):` | the first item, which `xs[i - 1]` pairs with the last |\n| `out = []` | `out = values` | the input list after the call |\n\nFor each line you leave out, say which test it breaks. That sentence is the skill.","notes":"Four common families of distractor, shown on other functions; the lab uses three of them, and adds wrong signs and wrong starting values. The last row is aliasing again: appending to the list you loop over can loop for ever.","minutes":3,"lo":["LO1"]},{"id":"faded-examples","n":19,"title":"Read a complete example, then complete copies with more of it missing","kind":"content","session":2,"hash":"de744752","md":"#### [day1#faded-examples] Read a complete example, then complete copies with more of it missing\n\n*Faded worked examples*\n\n1. **Example 1** complete: read it aloud, line by line\n2. **Example 2** the same pattern, two lines blank\n3. **Example 3** the same pattern, most lines blank\n\n> **Why it works.** You copy the structure of the solution, not its text: each blank asks what that line is for.","notes":"In the lab the three examples are the highest temperature, the lowest humidity and the spread. All three skip missing values the same way. Ask: \"What does the first example do with None, and why before the comparison?\"","minutes":3,"lo":["LO1"]},{"id":"explain-aloud","n":20,"title":"Pairs split the work: one arranges, one explains","kind":"content","session":2,"hash":"c9e1a419","md":"#### [day1#explain-aloud] Pairs split the work: one arranges, one explains\n\n*Explaining code aloud*\n\n- **The arranger.** Places the lines and writes the order. Does not explain.\n- **The explainer.** Says what each line does as it is placed, and stops the arranger at any line they cannot explain.\n\n- Swap roles after every problem\n- \"I don't know what this line is for\" is a good sentence: it is where the bug hides","notes":"Explaining aloud forces the gap between \"it looks right\" and \"I know why it is right\" into the open. Walk the room: if the explainer is silent, ask them to read the next line aloud.","minutes":3,"lo":["LO1"]},{"id":"read-tests-first","n":21,"title":"Read the tests before the code: they say what the code promises","kind":"content","session":2,"hash":"082255e6","md":"#### [day1#read-tests-first] Read the tests before the code: they say what the code promises\n\n*Where to start reading*\n\n```python\n# file: tests of a function you have not seen\nassert median_known([3.0, None, 1.0]) == 2.0\nassert median_known([None]) is None\nassert median_known([]) is None\n```\n\n- Line 1: missing values are skipped, and the median of two is their mean\n- Lines 2 and 3: no known value gives None, not an error\n- Now you know what to look for in the body","notes":"In every Parsons problem the tests come with the lines. Ask participants to read them first and to say, before placing any line, what each test rules out.","minutes":3,"lo":["LO1"]},{"id":"worked-parsons","n":22,"title":"Solve one aloud: the lines, the tests, then the order","kind":"content","session":2,"hash":"0badf21f","md":"#### [day1#worked-parsons] Solve one aloud: the lines, the tests, then the order\n\n*Demonstration*\n\n```python\n# file: lines\nA:     return hot\nB:     hot = []\nC: def hot_houses(temps, limit=30.0):\nD:         if t is not None and t > limit:\nE:     for house, t in temps.items():\nF:             hot.append(house)\nG:     hot = temps\nH:         if t > limit:\n```\n\n```python\n# file: tests\nassert hot_houses({\"H1\": 31.0, \"H2\": None}) == [\"H1\"]\nassert hot_houses({}) == []\n```\n\nOrder: C B E D F A. G returns the dictionary itself; H fails on None.","notes":"Do it live: read the tests aloud first, then place C, ask why B and not G, place E, ask why D and not H (the None test). Reveal the order line only at the end. Four minutes.","minutes":4,"lo":["LO1"]},{"id":"parsons-evidence","n":23,"title":"Reading and ordering code is practice you can check in minutes","kind":"content","session":2,"hash":"b658142a","md":"#### [day1#parsons-evidence] Reading and ordering code is practice you can check in minutes\n\n*Why drill this way*\n\n- A Parsons problem isolates **structure**: loops, conditions and order, with no typing errors in the way\n- A faded example moves you from reading a solution to producing one, a step at a time\n- Both give an answer the tests can mark at once, so you practise many times in one session\n- Both are the practice an assistant would otherwise do for you","notes":"Keep this practical. Runestone Academy publishes many Parsons problems with distractors for practice at home; it is a tool example, not an endorsement.","minutes":2,"lo":["LO1"]},{"id":"check-parsons","n":24,"title":"Which line is the distractor?","kind":"quiz","session":2,"hash":"0a7c2f6a","md":"#### [day1#check-parsons] Which line is the distractor?\n\n*Checkpoint*\n\n**Question:** A function must return the number of readings strictly above `limit`, ignoring missing ones (None). Its test includes a reading exactly equal to `limit` and a reading of None. Which of these lines must be left out?\n\n- A. n = 0\n- B. if v is not None and v > limit:\n- C. return n\n- D. if v is not None and v >= limit:","notes":"Answer: D. Ask which test catches it (the reading equal to the limit). If someone chose B, ask what `None > limit` does without the first condition (a TypeError).","minutes":3,"lo":["LO1"]},{"id":"lab-1-2","n":25,"title":"Parsons problems in pairs","kind":"lab","session":2,"hash":"084f1acf","md":"#### [day1#lab-1-2] Parsons problems in pairs\n\nLab 1.2 · 50 min\n\nFour Parsons problems with distractor lines and three faded examples, one partner arranging, one explaining\n\n[D1_2_parsons_pairs.html](https://sdaiaacademy.github.io/fnd-prg-106/labs/D1_2_parsons_pairs.html)\n\n- [ ] Pair up: one arranges p1, the other explains each line aloud; swap for p2 (12 min)\n- [ ] p3 and p4, swapping roles; say why each left-out line is wrong (14 min)\n- [ ] Check the orders and fix any that fail their tests (6 min)\n- [ ] Faded examples: read example 1 aloud, fill examples 2 and 3 (14 min)\n- [ ] Name one distractor that looked right and the test that caught it (4 min)\n- [ ] ✱ Stretch: Write a Parsons problem for your partner from clean_rows, with two distractors of your own","notes":"Pairs, with one arranger and one explainer, swapping after every problem. AI-off. The check assembles the order and runs the tests; it never shows the order. The p3 distractor that appends to the list it loops over never finishes: the check stops it after ten seconds, which is a good debrief point about aliasing.\n\nDebrief: one distractor that fooled each pair, and the test that caught it.","minutes":50,"lo":[]},{"id":"s3","n":26,"title":"Finding your way in a codebase","kind":"section","session":3,"hash":"1c99d7b2","md":"#### [day1#s3] Finding your way in a codebase\n\n*Session 3*\n\n- Find the entry point that a command runs in a multi-file package\n- Follow a value through the call path with search and reading alone\n- Explain what a module does aloud before changing it","notes":"","minutes":1,"lo":["LO1","LO3"]},{"id":"python-m","n":27,"title":"The command a person types tells you which file runs first","kind":"content","session":3,"hash":"00b54c2c","md":"#### [day1#python-m] The command a person types tells you which file runs first\n\n*Entry points*\n\n| Command | Runs first |\n| --- | --- |\n| `python tool.py` | `tool.py`, from the top |\n| `python -m tool` (a package) | `tool/__main__.py` |\n| `python -m tool.sub` | `tool/sub.py` |\n| an installed command `tool` | the function named in the project's metadata |\n\nThen look for the guard `if __name__ == \"__main__\":` and the function it calls: that is where the work starts.","notes":"Open any package from your own work, or the standard library's `json` package, and show its `__main__.py`. Do not open the lab's codebase: finding its entry point is question 1 of the lab.","minutes":3,"lo":["LO1","LO3"]},{"id":"imports-are-a-map","n":28,"title":"The import lines of each file are a map of who uses whom","kind":"content","session":3,"hash":"92421d29","md":"#### [day1#imports-are-a-map] The import lines of each file are a map of who uses whom\n\n*The map*\n\n```bash\n# file: terminal\ngrep -n \"^from\\|^import\" pkg/*.py\ngrep -n \"def \" pkg/*.py\ngrep -rn \"THRESHOLD\" pkg\n```\n\n- The first line lists every dependency, file by file\n- The second lists every function and where it lives\n- The third finds where a name is defined and every place it is used\n- On Windows without Git Bash: your editor's search, or `findstr /n`","notes":"Run these on a small package you know. The point is speed: in two minutes you have a list of files, functions and dependencies, before reading any body.","minutes":3,"lo":["LO1"]},{"id":"follow-one-value","n":29,"title":"Follow one value from where it is printed back to where it is made","kind":"content","session":3,"hash":"bcb807df","md":"#### [day1#follow-one-value] Follow one value from where it is printed back to where it is made\n\n*Reading with a question*\n\n1. **1 · The output** find the format string that prints it\n2. **2 · The key** which dictionary key or variable fills it\n3. **3 · The maker** the function that sets that key\n4. **4 · Its inputs** where those come from, one level at a time\n\n> **Read with a question.** \"Where does this number come from?\" is answered in minutes; \"how does this package work?\" is never finished.","notes":"Demonstrate on the report's `notes` line, which the lab does not ask about: from the format string in `report.py`, to `len(notes)`, to `clean_rows`. Stop there; the water figure is the lab's.","minutes":3,"lo":["LO1","LO3"]},{"id":"call-path","n":30,"title":"A call path names each function between the command and the line","kind":"content","session":3,"hash":"06616202","md":"#### [day1#call-path] A call path names each function between the command and the line\n\n*A call path*\n\n```\n# file: callpath.txt of an invented package\nshop/__main__.py:main\nshop/orders.py:load_orders\nshop/money.py:parse_amount\n```\n\n- One line per call, from the outside in\n- Each line is a **file** and a **function**\n- The last line is where the value is computed\n- Later, a traceback prints the same path for you, when something fails","notes":"Make the link to Day 2: a traceback is a call path the computer writes at the moment of failure. Today you write it by reading, so tomorrow the traceback looks familiar.","minutes":3,"lo":["LO1"]},{"id":"explain-a-module","n":31,"title":"Explain a module in three sentences before you change it","kind":"content","session":3,"hash":"a847ae60","md":"#### [day1#explain-a-module] Explain a module in three sentences before you change it\n\n*Explaining code aloud*\n\n1. **What it is for**: one sentence a non-programmer would understand\n2. **What goes in and what comes out**: its functions' arguments and returns\n3. **What it assumes**: the order of rows, a unit, a column that must exist\n\n> **What goes wrong.** The third sentence is the one people skip, and it is where most faults hide: an assumption that a later file breaks.","notes":"Do it once for a module of your choice. In the lab each participant explains two answers to a partner, who points at the code while they speak.","minutes":3,"lo":["LO1"]},{"id":"top-down-bottom-up","n":32,"title":"Read top down to see the plan, bottom up to see what a line really does","kind":"content","session":3,"hash":"46398a21","md":"#### [day1#top-down-bottom-up] Read top down to see the plan, bottom up to see what a line really does\n\n*Two ways in*\n\n- **Top down.** Start at the entry point and read only the names of the functions it calls. You get the plan of the program in a minute.\n- **Bottom up.** Start at one line and trace its inputs by hand. You get the truth about that line, whatever the names promise.\n\nSwitch when the plan stops answering your question. A function called `clean` may not clean what you think.","notes":"A name is a claim by the author, not a fact. Ask the room for an example from their own work of a function whose name lied.","minutes":3,"lo":["LO1"]},{"id":"predict-the-failure","n":33,"title":"Predict where an odd input would fail before you try it","kind":"content","session":3,"hash":"a5cd05fa","md":"#### [day1#predict-the-failure] Predict where an odd input would fail before you try it\n\n*From reading to debugging*\n\n- An empty file, a missing cell, a row out of order, a value at the limit\n- Trace the odd input through the call path on paper and name the line that fails\n- Then run it: a correct prediction means you understand the code; a wrong one shows you where you do not\n\n> **In the lab.** Question 6 asks you to predict one failure by reading, then test it.","notes":"This is the bridge to session 4: a prediction you can test is a hypothesis. Keep the specific odd input for question 6 to the lab.","minutes":3,"lo":["LO1","LO3"]},{"id":"check-entry-point","n":34,"title":"Where do you start reading?","kind":"quiz","session":3,"hash":"b9b26e88","md":"#### [day1#check-entry-point] Where do you start reading?\n\n*Checkpoint*\n\n**Question:** A colleague runs `python -m invoices summary march`. The package `invoices/` has `__init__.py`, `__main__.py`, `load.py`, `summary.py` and `tests/`. The printed total is wrong. Which file do you open first?\n\n- A. invoices/__main__.py, to see what the command calls\n- B. invoices/summary.py, because the command says summary\n- C. invoices/__init__.py, because it runs first\n- D. the tests/ folder, to see what is checked","notes":"Answer: A. B is tempting and often right by luck; the point is to follow the call, not the name. C: `__init__.py` is imported first, but the command's work is in `__main__.py`.","minutes":3,"lo":["LO1"]},{"id":"lab-1-3","n":35,"title":"From the command to the line","kind":"lab","session":3,"hash":"378d2677","md":"#### [day1#lab-1-3] From the command to the line\n\nLab 1.3 · 50 min\n\nAddition: map the report codebase by reading, write the call path of the water figure, and explain it aloud\n\n[D1_3_command_to_line.html](https://sdaiaacademy.github.io/fnd-prg-106/labs/D1_3_command_to_line.html)\n\n- [ ] Start the lab, run the report once and list the files (5 min)\n- [ ] Find the entry point and answer questions 1 and 2 (10 min)\n- [ ] Follow the data with search and reading: questions 3 to 5 (15 min)\n- [ ] Write the call path of the water figure in callpath.txt (8 min)\n- [ ] Predict question 6, then explain two answers aloud to your partner (8 min)\n- [ ] Check the lab (4 min)\n- [ ] ✱ Stretch: Draw the module map: which file imports which, and which function the command never calls","notes":"This lab is an addition to the entry's list: it prepares the bug hunt by mapping the same codebase, here without its defects. AI-off; grep and the editor's search are allowed, the debugger is not (Day 2).\n\nThe check records the real calls while the report runs and tests the call path against them. Debrief: two pairs explain their call path aloud; ask what the water function assumes about the order of rows.","minutes":50,"lo":[]},{"id":"s4","n":36,"title":"Reproduce, shrink, isolate, fix","kind":"section","session":4,"hash":"a5092776","md":"#### [day1#s4] Reproduce, shrink, isolate, fix\n\n*Session 4*\n\n- Reproduce a reported fault with one command and shrink it to a few rows\n- Isolate a fault by halving the input and the code, testing one hypothesis at a time\n- Fix a defect and add a regression check that failed before the fix","notes":"","minutes":1,"lo":["LO3"]},{"id":"the-method","n":37,"title":"Six steps turn a bug report into a fix you can defend","kind":"content","session":4,"hash":"d33cf8ea","md":"#### [day1#the-method] Six steps turn a bug report into a fix you can defend\n\n*A repeatable method*\n\n1. **Reproduce** one command, every time\n2. **Isolate** shrink the input, halve the code\n3. **Hypothesise** one cause you can test\n4. **Test** an experiment that could prove it wrong\n5. **Fix** the cause, not the symptom\n6. **Guard** a regression check\n\n> **Write it down as you go.** The log is the evidence of method, wrong hypotheses included.","notes":"Every step has a slide. Stress the loop: a test that rules a hypothesis out sends you back to hypothesise, and that is progress, not failure.","minutes":3,"lo":["LO3"]},{"id":"reproduce","n":38,"title":"A fault you cannot reproduce on demand cannot be fixed with confidence","kind":"content","session":4,"hash":"a5fd65b9","md":"#### [day1#reproduce] A fault you cannot reproduce on demand cannot be fixed with confidence\n\n*Step 1 · Reproduce*\n\n- Turn the report into **one command** that shows the wrong output every time\n- Write down what it prints and what it should print\n- If it fails only sometimes, find what differs between runs: the input, the order, the time\n\n> **What goes wrong.** Fixing what you think the reporter meant. Reproduce their exact words first.","notes":"Ask: \"The manager says the notes go on for a whole screen. What is your one command?\" Leave the answer to the lab.","minutes":2,"lo":["LO3"]},{"id":"shrink","n":39,"title":"The smallest failing input points at the fault","kind":"content","session":4,"hash":"31769dd0","md":"#### [day1#shrink] The smallest failing input points at the fault\n\n*Step 2 · Shrink*\n\n```python\n# file: an invented example: 2,000 rows, wrong mean\nrows = load(\"week.csv\")        # fails\nrows = rows[:1000]             # still fails?\nrows = rows[:500]              # still fails?\n...\nrows = [{\"temp\": \"9.5\"},\n        {\"temp\": \"10.0\"}]      # two rows fail\n```\n\n- Cut the input in half and keep the half that still fails\n- Stop when every row left is needed\n- Two rows that fail tell you more than two thousand\n- The shrunk case becomes your regression check","notes":"The invented example: a maximum computed on text, where \"9.5\" is greater than \"10.0\". With two rows the cause is almost visible. This is not one of the lab's defects.","minutes":3,"lo":["LO3"]},{"id":"halve-input","n":40,"title":"Halving finds one bad item among a thousand in about ten tries","kind":"content","session":4,"hash":"b1913333","md":"#### [day1#halve-input] Halving finds one bad item among a thousand in about ten tries\n\n*Step 3 · Isolate the input*\n\n**10** halvings narrow 1,000 items to one (2 to the 10th is 1,024)\n\n- Run on the first half of the files; then on the half of that half that fails\n- Two halves that both fail: each holds a bad item, or the fault needs something they share\n- Neither half fails: the fault needs items from both halves, such as an order or a state carried between files","notes":"The third bullet is the subtle one and matters in the lab: a fault that appears only when files run one after another in the same process points at state that survives between calls.","minutes":3,"lo":["LO3"]},{"id":"halve-code","n":41,"title":"Check the data at the halfway point of the pipeline","kind":"content","session":4,"hash":"b41043ce","md":"#### [day1#halve-code] Check the data at the halfway point of the pipeline\n\n*Step 3 · Isolate the code*\n\n**load** rows right? → **clean** rows right? → **summarise** numbers right? → **format** text right?\n\n- Print or assert the value between two stages: right there means the fault is later; wrong means earlier\n- Each check halves the code left to read","notes":"This is the same halving as for input, applied to the stages. One `print(len(rows))` between load and clean answers \"did a row go missing before cleaning?\" in one run.","minutes":3,"lo":["LO3"]},{"id":"hypothesis-log","n":42,"title":"Each hypothesis gets one test that could prove it wrong","kind":"content","session":4,"hash":"56c65d90","md":"#### [day1#hypothesis-log] Each hypothesis gets one test that could prove it wrong\n\n*Steps 4 and 5 · Hypothesise and test*\n\n| Hypothesis | Test | Result |\n| --- | --- | --- |\n| 1. the file has a malformed number | print the rows near the failure | ruled out: the cells are well formed |\n| 2. the comparison works on text | `print(type(row[\"temp\"]))` | kept: `\u003cclass 'str'>` |\n\nRuling a hypothesis out is progress. Write it in the log, with the test.","notes":"The example continues the invented \"9.5 versus 10.0\" case. In the lab's log template these are the Hypotheses and Tests fields. Wrong hypotheses stay in the log: they are evidence of method, and the assessment looks for them.","minutes":3,"lo":["LO3"]},{"id":"regression-check","n":43,"title":"A regression check fails before the fix and passes after it","kind":"content","session":4,"hash":"b5e497f6","md":"#### [day1#regression-check] A regression check fails before the fix and passes after it\n\n*Step 6 · Fix, then guard*\n\n```python\n# file: checks/check_regressions.py (invented example)\ndef check_max_compares_numbers():\n    rows = [{\"temp\": 9.5}, {\"temp\": 10.0}]\n    assert highest(rows) == 10.0\n```\n\n1. Write the check from the shrunk case\n2. Run it on the unfixed code: it must **fail**\n3. Fix the cause\n4. Run it again: it must pass, and so must every other check\n\n> **What goes wrong.** A check written after the fix often passes on the old code too, and then it guards nothing.","notes":"The codebase's checks are plain functions with `assert`, run by `python run_checks.py`. Test frameworks and fixtures belong to FND-PRG-104; here one function per defect is enough.","minutes":3,"lo":["LO3"]},{"id":"traceback-recap","n":44,"title":"A traceback's last line names the error; the lines above it name the path","kind":"content","session":4,"hash":"6a4e5195","md":"#### [day1#traceback-recap] A traceback's last line names the error; the lines above it name the path\n\n*Recap from FND-PRG-101*\n\nRead it from the bottom: the error type and message, then the last frame in your own code. Session 2.2 goes further.","notes":"One minute: participants need this for the lab and know it from FND-PRG-101. Tomorrow's session 2 covers chained exceptions and the difference between where an error surfaces and where it was made.","minutes":1,"lo":["LO2","LO3"]},{"id":"check-method","n":45,"title":"What is the next step?","kind":"quiz","session":4,"hash":"5844617e","md":"#### [day1#check-method] What is the next step?\n\n*Checkpoint*\n\n**Question:** A report of six files prints a wrong total for one house. You can reproduce it with one command. You suspect the cleaning step but have not checked anything yet. What do you do next?\n\n- A. Rewrite the cleaning step more carefully, since that is where you suspect the fault\n- B. Write a regression check for the whole report before touching anything else\n- C. Run that house's file alone, printing the rows before and after cleaning\n- D. Run all six files again with more output","notes":"Answer: C. Then link to the lab: three bug reports, one log entry each.","minutes":2,"lo":["LO3"]},{"id":"lab-1-4","n":46,"title":"Seeded-bug hunt in a synthetic sensor-data codebase","kind":"lab","session":4,"hash":"f60c9d36","md":"#### [day1#lab-1-4] Seeded-bug hunt in a synthetic sensor-data codebase\n\nLab 1.4 · 50 min\n\nThree bug reports traced to their defects, each fixed, guarded by a regression check and logged\n\n[D1_4_seeded_bug_hunt.html](https://sdaiaacademy.github.io/fnd-prg-106/labs/D1_4_seeded_bug_hunt.html)\n\n- [ ] Read the three reports; reproduce each with one command (8 min)\n- [ ] Shrink each failing case to a few rows (8 min)\n- [ ] Hypothesise and test by halving input and code; log each test (16 min)\n- [ ] A regression check per defect: see it fail, then fix (12 min)\n- [ ] Run all checks, finish the log, check the lab (6 min)\n- [ ] ✱ Stretch: Run each file alone: which defect shows in every file, which in one only?","notes":"AI-off. Hand out nothing beyond the bug reports. Walk the room with one question: \"What is your current hypothesis, and what test could prove it wrong?\" A participant without a hypothesis is guessing; send them back to shrinking.\n\nThe log of this lab is part of the assessed debugging log (30%), with those of labs 2.1 and 2.3: copy each participant's `1.4/DEBUG_LOG.md` when the lab ends; that copy is the one marked. Debrief after the copy only: the defects and their shrunk cases are in the answer key; the model log entries are in the trainer pack.","minutes":50,"lo":[]},{"id":"wrap-up","n":47,"title":"Three things to keep","kind":"content","session":4,"hash":"bf58839e","md":"#### [day1#wrap-up] Three things to keep\n\n*Day 1 · wrap-up*\n\n- **Predict before you run.** A name points at an object; trace the arrows, then let the run mark you.\n- **Read with a question.** From the command to the line, one call at a time, and say it aloud.\n- **Method over hunches.** Reproduce, shrink, halve, test one hypothesis, fix, and guard it.","notes":"Ask each table for the one trap of the day they will look for first in code they did not write.","minutes":1,"lo":[]},{"id":"next","n":48,"title":"Day 2: hunt with method and tools","kind":"content","session":4,"hash":"1981997e","md":"#### [day1#next] Day 2: hunt with method and tools\n\n*Next*\n\nBefore then, 30 minutes of guided self-study: reread your lab 1.4 log and plan the next test for each defect, write one faded example for a colleague, and read the \"Bisect run\" section of `git help bisect`.","notes":"The self-study is in `labs/self-study/README.md`. The assessed lab 1.4 log is the copy you took at the end of the session; anything added at home is practice and is not marked. Tomorrow: bisection, tracebacks, the debugger, and the assistants session; then the supervised practical.","minutes":null,"lo":[]}],"activities":[{"id":"check-aliasing-q1","slide":"check-aliasing","type":"single","prompt":"a = [1, 2], then b = a, then b += [3], then b = b + [4], then print(a, b).","options":[{"key":"A","text":"[1, 2] [1, 2, 3, 4]"},{"key":"B","text":"[1, 2, 3] [1, 2, 3, 4]"},{"key":"C","text":"[1, 2, 3, 4] [1, 2, 3, 4]"},{"key":"D","text":"[1, 2] [1, 2, 4]"}],"correct":[1],"explanation":"+= extends the one list both names point at; b + [4] makes a new list, so only b moves.","misconceptions":["Treats b = a as a copy: then += would leave a alone, but b = a only adds a second name","","Treats b = b + [4] as a change in place: + builds a new list and moves b's arrow to it","Assumes += rebinds like +: on a list, += extends the same object in place"],"lo":["LO1"]},{"id":"check-parsons-q1","slide":"check-parsons","type":"single","prompt":"A function must return the number of readings strictly above limit, ignoring missing ones (None). Its test includes a reading exactly equal to limit and a reading of None. Which of these lines must be left out?","options":[{"key":"A","text":"n = 0"},{"key":"B","text":"if v is not None and v > limit:"},{"key":"C","text":"return n"},{"key":"D","text":"if v is not None and v >= limit:"}],"correct":[3],"explanation":">= counts the reading equal to the limit, which \"strictly above\" excludes: the boundary test catches it.","misconceptions":["Needed: the counter has to exist before the loop adds to it","Needed: the None test passes only if missing readings are skipped first","Needed: the function promises a number, so it must return the counter",""],"lo":["LO1"]},{"id":"check-entry-point-q1","slide":"check-entry-point","type":"single","prompt":"A colleague runs python -m invoices summary march. The package invoices/ has __init__.py, __main__.py, load.py, summary.py and tests/. The printed total is wrong. Which file do you open first?","options":[{"key":"A","text":"invoices/__main__.py, to see what the command calls"},{"key":"B","text":"invoices/summary.py, because the command says summary"},{"key":"C","text":"invoices/__init__.py, because it runs first"},{"key":"D","text":"the tests/ folder, to see what is checked"}],"correct":[0],"explanation":"python -m on a package runs its __main__.py; from there the call path leads to the line that makes the total.","misconceptions":["","Assumes the word summary in the command names a file: it is an argument that __main__ reads, and may lead elsewhere","Treats __init__ as the entry point: -m on a package runs __main__.py, after __init__ has only been imported","Starts from the code that checks, not the code that runs: useful later, but it does not show what this command did"],"lo":["LO1"]},{"id":"check-method-q1","slide":"check-method","type":"single","prompt":"A report of six files prints a wrong total for one house. You can reproduce it with one command. You suspect the cleaning step but have not checked anything yet. What do you do next?","options":[{"key":"A","text":"Rewrite the cleaning step more carefully, since that is where you suspect the fault"},{"key":"B","text":"Write a regression check for the whole report before touching anything else"},{"key":"C","text":"Run that house's file alone, printing the rows before and after cleaning"},{"key":"D","text":"Run all six files again with more output"}],"correct":[2],"explanation":"Isolating comes before fixing: one file and one check between two stages tell you whether the suspicion holds.","misconceptions":["Changes code before isolating the fault: if the guess is wrong, you now have two problems and no evidence","Guards before you know what to guard: a check of the whole report does not say which stage is wrong","","Moves the problem: the fault may lie in any stage, and a new run of all six files adds nothing you do not know"],"lo":["LO3"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day1.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

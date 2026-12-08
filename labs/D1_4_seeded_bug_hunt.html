@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1.4 · Seeded-bug hunt in a synthetic sensor-data codebase · Code Reading and Debugging without Assistance</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D1_4_seeded_bug_hunt.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day1.html#lab-1-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 1.4</span>
+<h1>Seeded-bug hunt in a synthetic sensor-data codebase</h1>
+<p>Three bug reports traced to their defects, each fixed, guarded by a regression check and logged</p>
+<div class="meta"><span>50 minutes</span><span>Day 1</span><span>Session 4: Reproduce, shrink, isolate, fix</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="1.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Three bug reports have reached the data analyst. Find the defects behind them with the method: reproduce, shrink, isolate, hypothesise, test, fix, and add a regression check. Keep a log as you go: it is the debugging log your trainer assesses, as it stands at the end of this session.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab workspace: <code>uv run lab.py start 1.4</code> writes the report codebase with seeded defects, <code>BUG_REPORTS.md</code> and <code>DEBUG_LOG.md</code></li>
+    <li>AI policy: <b>off</b>. No assistant, no tutor. Prints, small experiments and reading are your tools; the debugger comes on Day 2</li>
+    <li>The log template in <code>DEBUG_LOG.md</code>: one entry per defect, every field filled, wrong hypotheses kept</li>
+  </ul>
+
+  <div class="step">
+    <h3>Reproduce each report with one command <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd 1.4
+uv run python -m ghreport data/2026-10-14
+uv run python -m ghreport data/2026-10-14/GH-B.csv
+uv run python run_checks.py</code></pre>
+    <p>Write the symptom and the command that shows it every time into the log before you change anything.</p>
+  </div>
+
+  <div class="step">
+    <h3>Shrink each failing case <span class="min">8 min</span></h3>
+    <p>Find the smallest input that still fails: one file instead of six, a few rows instead of 96. Copy the header and the rows you need into a small file, or build rows by hand with the <code>row()</code> helper in <code>checks/check_basics.py</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Hypothesise and test, by halving <span class="min">16 min</span></h3>
+    <p>Write a hypothesis, then the one experiment that could prove it wrong. Halve the input (which half of the files, which half of the rows) and halve the code (does the fault exist after <code>read_rows</code>? after <code>clean_rows</code>?) until one line is left. Log each test and what it showed, kept or ruled out.</p>
+  </div>
+
+  <div class="step">
+    <h3>Regression check first, then the fix <span class="min">12 min</span></h3>
+    <p>For each defect, write a function <code>check_...</code> in <code>checks/check_regressions.py</code> that builds the shrunk case and asserts what the report should say. Run it and see it fail. Then fix the code and see it pass.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run everything, finish the log, check <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python run_checks.py
+uv run python -m ghreport data/2026-10-14
+cd ..
+uv run lab.py check 1.4</code></pre>
+    <p>The check runs your regression checks against the code you started from (each must fail there) and against yours (each must pass), and compares the day's report with what the bug reports expect. It never shows the expected report.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Run each of the six files alone: which defect shows in every file, which in one only, and what does that mean for testing on one file?</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which of your hypotheses did a test rule out, and what did the test show?</li>
+    <li>Why must a regression check fail on the code before the fix?</li>
+    <li>Two reports might share a cause. How did you decide whether they did?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>The three seeded defects, where they are, how each report leads to it and the fixes: <code>labs/solutions/answer_key.md</code> and <code>labs/solutions/S1_4.py</code>. Do not show them before the debrief. The log of this lab, with those of labs 2.1 and 2.3, is the debugging log that carries 30% of the assessment: copy each participant's <code>1.4/DEBUG_LOG.md</code> at the end of this session, before the debrief; that copy is the one marked. The marking guide and the model log entries are in the trainer pack, not in this repository.</p>
+    <p>Common detours: fixing report 2 by deduplicating the notes in <code>format_report</code> (the symptom, not the cause); fixing report 3 by rounding the output. Ask: "Does your regression check fail on the starting code for the reason in the report?"</p>
+  </details>
+</article>
+<nav class="pager"><a href="D1_3_command_to_line.html" rel="prev">← Previous lab</a><a href="D2_1_bisect.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Code Reading and Debugging without Assistance<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit dfd8cc1</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T14:14:43Z","version":"2027.1.0","commit":"dfd8cc1"},"course":{"id":"fnd-prg-106","code":"FND-PRG-106","title":"Code Reading and Debugging without Assistance","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-106/","repo":"SDAIAAcademy/fnd-prg-106","home":"../index.html"},"lab":{"id":"1.4","title":"Seeded-bug hunt in a synthetic sensor-data codebase","summary":"Three bug reports traced to their defects, each fixed, guarded by a regression check and logged","minutes":50,"day":1,"unit":"Day 1","session":4,"deck":"../slides/day1.html#lab-1-4","prev":"D1_3_command_to_line.html","next":"D2_1_bisect.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

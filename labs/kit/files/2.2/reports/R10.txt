@@ -1,0 +1,23 @@
+Report R10
+
+Command, run in the analyst's folder:
+
+    python clean_export.py export/GH-D_2026-10-15.csv clean/GH-D_2026-10-15.csv
+
+First lines of export/GH-D_2026-10-15.csv (a byte that is not UTF-8 is shown as \x..):
+
+    time,house,logger,temp_c,rh_pct,moisture_pct,water_count
+    2026-10-15T00:00:00+03:00,GH-D,LG-D,17.4,82.6,39.7,9990
+    2026-10-15T00:15:00+03:00,GH-D,LG-D,17.0,81.0,39.5,9990
+    2026-10-15T00:30:00+03:00,GH-D,LG-D,16.4,84.0,39.1,9991
+    2026-10-15T00:45:00+03:00,GH-D,LG-D,16.1,84.2,38.9,9999
+
+What the terminal showed:
+
+    Traceback (most recent call last):
+      File "clean_export.py", line 67, in <module>
+        main(sys.argv)
+      File "clean_export.py", line 61, in main
+        assert summary["litres"] >= 0, summary
+               ^^^^^^^^^^^^^^^^^^^^^^
+    AssertionError: {'rows': 6, 'litres': -9978, 'mean_temp': 16.4}

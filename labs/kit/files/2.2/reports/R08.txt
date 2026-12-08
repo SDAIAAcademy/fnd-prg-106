@@ -1,0 +1,25 @@
+Report R08
+
+Command, run in the analyst's folder:
+
+    python clean_export.py export/GH-B_2026-10-15.csv clean/GH-B_2026-10-15.csv
+
+First lines of export/GH-B_2026-10-15.csv (a byte that is not UTF-8 is shown as \x..):
+
+    time,house,logger,temp_c,rh_pct,moisture_pct,water_count
+
+What the terminal showed:
+
+    Traceback (most recent call last):
+      File "clean_export.py", line 67, in <module>
+        main(sys.argv)
+      File "clean_export.py", line 58, in main
+        summary = summarise(rows)
+                  ^^^^^^^^^^^^^^^
+      File "clean_export.py", line 41, in summarise
+        water = litres(rows)
+                ^^^^^^^^^^^^
+      File "clean_export.py", line 31, in litres
+        return counts[-1] - counts[0]
+               ~~~~~~^^^^
+    IndexError: list index out of range

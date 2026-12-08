@@ -1,0 +1,20 @@
+# Parsons 1: litres used, from the water meter's counter readings
+# The counter counts litres and wraps from 9999 to 0.
+# Put the lines you need in order, as letters, in p1.order (for example: C A F ...).
+# Two lines are distractors: leave them out. The indentation is part of each line.
+# The function must pass the TESTS below.
+A:         if step < 0:
+B: def litres(counts):
+C:             step += 10000
+D:     return total
+E:         step = before - after
+F:     total = 0
+G:         total += step
+H:         step = after - before
+I:             step = -step
+J:     for before, after in zip(counts, counts[1:]):
+TESTS
+assert litres([10, 25, 40]) == 30
+assert litres([9990, 5]) == 15
+assert litres([7]) == 0
+assert litres([9999, 0, 3]) == 4

@@ -1,0 +1,1 @@
+# The id of the first bad commit (the short id from git log is enough):

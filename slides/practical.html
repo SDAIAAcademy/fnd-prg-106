@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practical · Supervised practical · Code Reading and Debugging without Assistance</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="practical.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Code Reading and Debugging without Assistance" data-track="foundations" data-day="Practical">
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Code Reading and Debugging without Assistance</div>
+  <h1>Supervised practical</h1>
+  <p class="lead mt">Practical: Trace three programs, then find and fix two seeded defects, with assistants blocked</p>
+  <div class="meta"><span class="track">Data &amp; AI Foundations Track</span><span>2 teaching days</span><span>FND-PRG-106</span></div>
+  <aside class="notes"><p>Two hours, assistants blocked on the lab machines. Before you start: the practical paper, its codebase and the marking guide come from the trainer pack, which is kept outside the public course repository. Load the paper's codebase on each lab machine before participants sit down.</p></aside>
+</section>
+
+<section class="slide" id="practical-rules" data-lo="LO1 LO3" data-minutes="3" data-n="2">
+  <div class="kicker">Briefing</div>
+  <h2>Two parts, on lab machines, without any assistant</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Part A · 35 minutes</h4><p class="small mb0">Trace three printed programs. Write the output you predict for each, line by line. No computer.</p></div>
+    <div class="card c-coral"><h4>Part B · 70 minutes</h4><p class="small mb0">Find and fix two seeded defects in a small codebase, with a log entry and a regression check for each.</p></div>
+  </div>
+  <div class="callout warn mt"><b>Authenticity.</b> Supervised practical on lab machines with assistants blocked.</div>
+  <aside class="notes"><p>Read the authenticity line aloud as written. Allowed: the Python documentation installed with Python, <code>pydoc</code>, pdb, prints, the codebase's own checks, paper. Not allowed: any assistant, chat, search engine or the course repository's solutions.</p></aside>
+</section>
+
+<section class="slide" id="practical-hand-in" data-lo="LO3" data-minutes="2" data-n="3">
+  <div class="kicker">What you hand in</div>
+  <h2>Three things leave the room with your name on them</h2>
+  <ol class="bullets">
+    <li>Part A: your three predictions, on the paper</li>
+    <li>Part B: the codebase folder with your fixes, your regression checks and its <code>DEBUG_LOG.md</code></li>
+    <li>Your debugging log from the labs (1.4, 2.1 and 2.3): the copies your trainer took at the end of those sessions</li>
+  </ol>
+  <aside class="notes"><p>The lab logs are 30% of the mark. The marked copy of each is the one taken at the end of its lab session; nothing written later replaces it. They are marked for method, not for having the right answer.</p></aside>
+</section>
+
+<section class="slide" id="practical-marking" data-lo="LO1 LO3" data-minutes="2" data-n="4">
+  <div class="kicker">How it is marked</div>
+  <h2>Seventy per cent from the practical, thirty from your log</h2>
+  <table class="t small">
+    <tr><th>Assessment</th><th class="num">Weight</th></tr>
+    <tr><td>Supervised AI-off practical: trace three programs, then find and fix two seeded defects</td><td class="num">70%</td></tr>
+    <tr><td>Debugging log from the lab</td><td class="num">30%</td></tr>
+  </table>
+  <p class="small mt"><b>Passing:</b> 60% overall, with at least one defect fixed and covered by a regression check. <b>Certificate:</b> completion with assessed work.</p>
+  <aside class="notes"><p>The split inside the 70% (tracing against defects) and the marking guide are in the trainer pack. A regression check counts only if it fails on the code before the fix and passes after it: show participants how to prove that, with <code>uv run python run_checks.py</code> before and after.</p></aside>
+</section>
+
+<section class="slide" id="practical-setup" data-minutes="2" data-n="5">
+  <div class="kicker">Before Part A</div>
+  <h2>Check the machine, then put everything away</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash"><span class="hljs-built_in">cd</span> practical
+uv run python run_checks.py
+uv run python -m ghreport data</code></pre>
+  <p class="small mt">Both commands must run. The report may show wrong numbers: that is Part B. Then close the laptop lid for Part A.</p>
+  <aside class="notes"><p>The trainer pack's builder writes the folder <code>practical/</code> on each lab machine before the session; the two commands run there as shown. If a machine fails here, swap it now: there is no time to fix it later.</p><p>Before Part B, make sure no lab workspace (<code>debug-labs</code> or the folder given to <code>setup --to</code>) and no copy of the course is left on the machine: the practical's codebase differs from the lab codebase only by its two seeded defects, so any lab folder would show both defects in a <code>diff</code>.</p></aside>
+</section>
+
+<section class="slide" id="part-a" data-lo="LO1" data-minutes="35" data-n="6">
+  <div class="kicker">Part A</div>
+  <h2>Trace three programs: write every line each one prints</h2>
+  <div class="timers">
+    <div><h3>Part A</h3><div class="timer" data-minutes="35"></div></div>
+  </div>
+  <p class="small mt">Keep a table of names and the objects they point at. Write the output exactly as Python prints it.</p>
+  <aside class="notes"><p>Press T to start the timer. Collect the papers when it turns coral. The programs are 20 to 60 lines, in the style of lab 1.1 but different programs.</p></aside>
+</section>
+
+<section class="slide" id="part-b" data-lo="LO3 LO4" data-minutes="70" data-n="7">
+  <div class="kicker">Part B</div>
+  <h2>Two defects: reproduce, isolate, hypothesise, test, fix, guard</h2>
+  <div class="timers">
+    <div><h3>Part B</h3><div class="timer" data-minutes="70"></div></div>
+  </div>
+  <p class="small mt">One log entry per defect, every field filled. A fix without a regression check that failed before it does not count toward the pass rule.</p>
+  <aside class="notes"><p>Walk the room but give no hints. A participant who has fixed one defect with its check has met the second half of the pass rule; encourage them to log the second defect as far as they reach.</p></aside>
+</section>
+
+<section class="slide" id="practical-hand-in-now" data-minutes="5" data-n="8">
+  <div class="kicker">Hand in</div>
+  <h2>Save, run the checks once more, and hand in</h2>
+  <ul class="bullets">
+    <li>Run <code>uv run python run_checks.py</code> and leave its output on screen</li>
+    <li>Save <code>DEBUG_LOG.md</code></li>
+    <li>Leave the folder as it is: the trainer collects it from the machine</li>
+  </ul>
+  <aside class="notes"><p>Copy each participant's folder to the marking location named in the trainer pack. Results follow the marking guide; nothing about participants is stored in the course repository.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T14:14:43Z","version":"2027.1.0","commit":"dfd8cc1"},"course":{"id":"fnd-prg-106","code":"FND-PRG-106","title":"Code Reading and Debugging without Assistance","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-106/","repo":"SDAIAAcademy/fnd-prg-106","home":"../index.html"},"deck":{"id":"practical","kind":"deck","day":3,"label":"Practical","title":"Supervised practical","prev":"day2.html","next":null,"md":"practical.md","alt":{}},"sessions":[],"slides":[{"id":"title","n":1,"title":"Supervised practical","kind":"title","session":0,"hash":"2773833c","md":"#### [practical#title] Supervised practical\n\n*SDAIA Academy · Code Reading and Debugging without Assistance*\n\nPractical: Trace three programs, then find and fix two seeded defects, with assistants blocked\n\nData & AI Foundations Track · 2 teaching days · FND-PRG-106","notes":"Two hours, assistants blocked on the lab machines. Before you start: the practical paper, its codebase and the marking guide come from the trainer pack, which is kept outside the public course repository. Load the paper's codebase on each lab machine before participants sit down.","minutes":1,"lo":[]},{"id":"practical-rules","n":2,"title":"Two parts, on lab machines, without any assistant","kind":"content","session":0,"hash":"93c7c33e","md":"#### [practical#practical-rules] Two parts, on lab machines, without any assistant\n\n*Briefing*\n\n- **Part A · 35 minutes.** Trace three printed programs. Write the output you predict for each, line by line. No computer.\n- **Part B · 70 minutes.** Find and fix two seeded defects in a small codebase, with a log entry and a regression check for each.\n\n> **Authenticity.** Supervised practical on lab machines with assistants blocked.","notes":"Read the authenticity line aloud as written. Allowed: the Python documentation installed with Python, `pydoc`, pdb, prints, the codebase's own checks, paper. Not allowed: any assistant, chat, search engine or the course repository's solutions.","minutes":3,"lo":["LO1","LO3"]},{"id":"practical-hand-in","n":3,"title":"Three things leave the room with your name on them","kind":"content","session":0,"hash":"80bc2577","md":"#### [practical#practical-hand-in] Three things leave the room with your name on them\n\n*What you hand in*\n\n1. Part A: your three predictions, on the paper\n2. Part B: the codebase folder with your fixes, your regression checks and its `DEBUG_LOG.md`\n3. Your debugging log from the labs (1.4, 2.1 and 2.3): the copies your trainer took at the end of those sessions","notes":"The lab logs are 30% of the mark. The marked copy of each is the one taken at the end of its lab session; nothing written later replaces it. They are marked for method, not for having the right answer.","minutes":2,"lo":["LO3"]},{"id":"practical-marking","n":4,"title":"Seventy per cent from the practical, thirty from your log","kind":"content","session":0,"hash":"b274fae2","md":"#### [practical#practical-marking] Seventy per cent from the practical, thirty from your log\n\n*How it is marked*\n\n| Assessment | Weight |\n| --- | --- |\n| Supervised AI-off practical: trace three programs, then find and fix two seeded defects | 70% |\n| Debugging log from the lab | 30% |\n\n**Passing:** 60% overall, with at least one defect fixed and covered by a regression check. **Certificate:** completion with assessed work.","notes":"The split inside the 70% (tracing against defects) and the marking guide are in the trainer pack. A regression check counts only if it fails on the code before the fix and passes after it: show participants how to prove that, with `uv run python run_checks.py` before and after.","minutes":2,"lo":["LO1","LO3"]},{"id":"practical-setup","n":5,"title":"Check the machine, then put everything away","kind":"content","session":0,"hash":"2140c2e3","md":"#### [practical#practical-setup] Check the machine, then put everything away\n\n*Before Part A*\n\n```bash\n# file: terminal\ncd practical\nuv run python run_checks.py\nuv run python -m ghreport data\n```\n\nBoth commands must run. The report may show wrong numbers: that is Part B. Then close the laptop lid for Part A.","notes":"The trainer pack's builder writes the folder `practical/` on each lab machine before the session; the two commands run there as shown. If a machine fails here, swap it now: there is no time to fix it later.\n\nBefore Part B, make sure no lab workspace (`debug-labs` or the folder given to `setup --to`) and no copy of the course is left on the machine: the practical's codebase differs from the lab codebase only by its two seeded defects, so any lab folder would show both defects in a `diff`.","minutes":2,"lo":[]},{"id":"part-a","n":6,"title":"Trace three programs: write every line each one prints","kind":"content","session":0,"hash":"13493bb8","md":"#### [practical#part-a] Trace three programs: write every line each one prints\n\n*Part A*\n\n##### Part A\n\nKeep a table of names and the objects they point at. Write the output exactly as Python prints it.","notes":"Press T to start the timer. Collect the papers when it turns coral. The programs are 20 to 60 lines, in the style of lab 1.1 but different programs.","minutes":35,"lo":["LO1"]},{"id":"part-b","n":7,"title":"Two defects: reproduce, isolate, hypothesise, test, fix, guard","kind":"content","session":0,"hash":"7e10b273","md":"#### [practical#part-b] Two defects: reproduce, isolate, hypothesise, test, fix, guard\n\n*Part B*\n\n##### Part B\n\nOne log entry per defect, every field filled. A fix without a regression check that failed before it does not count toward the pass rule.","notes":"Walk the room but give no hints. A participant who has fixed one defect with its check has met the second half of the pass rule; encourage them to log the second defect as far as they reach.","minutes":70,"lo":["LO3","LO4"]},{"id":"practical-hand-in-now","n":8,"title":"Save, run the checks once more, and hand in","kind":"content","session":0,"hash":"3d070a2c","md":"#### [practical#practical-hand-in-now] Save, run the checks once more, and hand in\n\n*Hand in*\n\n- Run `uv run python run_checks.py` and leave its output on screen\n- Save `DEBUG_LOG.md`\n- Leave the folder as it is: the trainer collects it from the machine","notes":"Copy each participant's folder to the marking location named in the trainer pack. Results follow the marking guide; nothing about participants is stored in the course repository.","minutes":5,"lo":[]}],"activities":[],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"practical.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

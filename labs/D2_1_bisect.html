@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.1 · Find a breaking commit by bisection · Code Reading and Debugging without Assistance</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_1_bisect.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-1">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.1</span>
+<h1>Find a breaking commit by bisection</h1>
+<p>Twenty commits of the report codebase, one of which loses readings: a probe, git bisect run and the first bad commit</p>
+<div class="meta"><span>40 minutes</span><span>Day 2</span><span>Session 1: Bisecting history</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The report used to count 96 readings a day for GH-A and now counts 24. Twenty commits sit between the version that worked and today's. Find the first bad commit by halving the history, with a probe that tells good from bad, and say why the existing checks missed it. Your log entry is part of the debugging log your trainer assesses, as it stands at the end of this session.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab workspace: <code>uv run lab.py start 2.1</code> writes <code>repo/</code> (the history, with tags v1.0 to v1.3), <code>BUG_REPORT.md</code>, <code>probe.py</code>, <code>answer.txt</code> and <code>DEBUG_LOG.md</code></li>
+    <li>Git. Every command is given below; no Git course is needed</li>
+    <li>AI policy: <b>off</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Reproduce at both ends <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd 2.1/repo
+git log --oneline --decorate
+uv run python -m ghreport data/2026-10-14/GH-A.csv
+git checkout v1.1
+uv run python -m ghreport data/2026-10-14/GH-A.csv
+git checkout main</code></pre>
+    <p>Note every difference between the two reports, not only the reading count. Which of them does the bug report ask about?</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the probe and try it on both ends <span class="min">10 min</span></h3>
+    <p>Finish <code>probe.py</code>: exit 0 when the commit is good, 1 when it is bad, 125 when it cannot be tested. Test what the bug report is about, not the whole text of the report: other commits changed the format on purpose. Try it at <code>v1.1</code> (it must exit 0) and at <code>main</code> (it must exit 1):</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git checkout v1.1
+uv run --no-project python ../probe.py; echo "exit $?"
+git checkout main
+uv run --no-project python ../probe.py; echo "exit $?"</code></pre>
+    <p>In PowerShell, print the exit code with <code>echo "exit $LASTEXITCODE"</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Let Git halve the history <span class="min">12 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git bisect start main v1.1
+git bisect run uv run --no-project python ../probe.py
+git bisect log
+git show &lt;the first bad commit&gt;</code></pre>
+    <p>Count the commits Git asked the probe to test. Read the diff of the first bad commit and explain, in one sentence, how that change loses readings.</p>
+  </div>
+
+  <div class="step">
+    <h3>Answer, log, reset <span class="min">8 min</span></h3>
+    <p>Write the commit's id in <code>answer.txt</code> (the short id is enough) and one complete entry in <code>DEBUG_LOG.md</code>, with the bisect log as your tests. Then return to main:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git bisect reset</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Check the lab <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd ../..
+uv run lab.py check 2.1</code></pre>
+    <p>The check builds the commit you named and its parent from the history and runs the report on both: yours must be wrong and its parent right. It never names the commit.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Search the same history by hand over the tags v1.0 to v1.3, then halve between the last good and the first bad tag with <code>git checkout &lt;id&gt;</code>. Count your checkouts against the bisect's.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why must the probe be tried on both ends before <code>git bisect run</code>?</li>
+    <li>What would a probe that compared the whole report text with v1.1's have blamed?</li>
+    <li>The three checks of the codebase pass at every commit. Why did they not catch this change?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>The first bad commit, its effect, the number of bisect steps and the trap of a text-comparing probe: <code>labs/solutions/answer_key.md</code>; the solution is <code>labs/solutions/S2_1.py</code>. The log of this lab is part of the assessed debugging log: copy each participant's <code>2.1/DEBUG_LOG.md</code> at the end of this session, before the debrief. Commit ids are the same on every machine, because the lab tool replays the history with a role as author and fixed dates. If a participant's global Git configuration signs commits, the tool turns signing off for this practice repository only.</p>
+    <p>Windows: <code>git bisect run</code> runs the command through Git's own shell; <code>uv run --no-project python ../probe.py</code> works there as written.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D1_4_seeded_bug_hunt.html" rel="prev">← Previous lab</a><a href="D2_2_ten_reports.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Code Reading and Debugging without Assistance<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit dfd8cc1</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T14:14:43Z","version":"2027.1.0","commit":"dfd8cc1"},"course":{"id":"fnd-prg-106","code":"FND-PRG-106","title":"Code Reading and Debugging without Assistance","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-106/","repo":"SDAIAAcademy/fnd-prg-106","home":"../index.html"},"lab":{"id":"2.1","title":"Find a breaking commit by bisection","summary":"Twenty commits of the report codebase, one of which loses readings: a probe, git bisect run and the first bad commit","minutes":40,"day":2,"unit":"Day 2","session":1,"deck":"../slides/day2.html#lab-2-1","prev":"D1_4_seeded_bug_hunt.html","next":"D2_2_ten_reports.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

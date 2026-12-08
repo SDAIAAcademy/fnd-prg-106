@@ -1,0 +1,6 @@
+# run: -m ghreport data/2026-10-14/GH-D.csv
+# The pdb commands that exposed the fault, one per line, in the order you typed them.
+# Lines that start with # are ignored. For example (not the answer):
+#   b ghreport/report.py:15
+#   c
+#   p summary

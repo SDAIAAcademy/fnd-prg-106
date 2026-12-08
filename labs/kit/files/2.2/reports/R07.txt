@@ -1,0 +1,36 @@
+Report R07
+
+Command, run in the analyst's folder:
+
+    python clean_export.py export/GH-A_2026-10-15.csv clean/GH-A_2026-10-15.csv
+
+First lines of export/GH-A_2026-10-15.csv (a byte that is not UTF-8 is shown as \x..):
+
+    time,house,logger,temp_c,rh_pct,moisture_pct,water_count
+    2026-10-15T00:00:00+03:00,GH-A,LG-A,17.4,82.6,39.7,5126
+    2026-10-15T00:15:00+03:00,GH-A,LG-A,17.0,81.0,39.5,5126
+    2026-10-15T00:30:00+03:00,GH-A,LG-A,16.4,84.0,39.1,
+    2026-10-15T00:45:00+03:00,GH-A,LG-A,16.1,84.2,38.9,5127
+
+What the terminal showed:
+
+    Traceback (most recent call last):
+      File "clean_export.py", line 58, in main
+        summary = summarise(rows)
+                  ^^^^^^^^^^^^^^^
+      File "clean_export.py", line 41, in summarise
+        water = litres(rows)
+                ^^^^^^^^^^^^
+      File "clean_export.py", line 30, in litres
+        counts = [int(r["water_count"]) for r in rows]
+                  ^^^^^^^^^^^^^^^^^^^^^
+    ValueError: invalid literal for int() with base 10: ''
+    
+    The above exception was the direct cause of the following exception:
+    
+    Traceback (most recent call last):
+      File "clean_export.py", line 67, in <module>
+        main(sys.argv)
+      File "clean_export.py", line 60, in main
+        raise RuntimeError(f"cannot summarise {source}") from err
+    RuntimeError: cannot summarise export/GH-A_2026-10-15.csv

@@ -1,0 +1,30 @@
+Report R09
+
+Command, run in the analyst's folder:
+
+    python clean_export.py export/GH-C_2026-10-15.csv clean/GH-C_2026-10-15.csv
+
+First lines of export/GH-C_2026-10-15.csv (a byte that is not UTF-8 is shown as \x..):
+
+    time,house,logger,temp_c,rh_pct,moisture_pct,water_count
+    2026-10-15T00:00:00+03:00,GH-C,LG-C,17.4,82.6,39.7,5126
+    2026-10-15T00:15:00+03:00,GH-C,LG-C,17.0,81.0,39.5,5126
+    2026-10-15T00:30:00+03:00,GH-C,LG-C,16.4\xb0,84.0,39.1,5126
+    2026-10-15T00:45:00+03:00,GH-C,LG-C,16.1,84.2,38.9,5127
+
+What the terminal showed:
+
+    Traceback (most recent call last):
+      File "clean_export.py", line 67, in <module>
+        main(sys.argv)
+      File "clean_export.py", line 54, in main
+        rows = read_export(source)
+               ^^^^^^^^^^^^^^^^^^^
+      File "clean_export.py", line 14, in read_export
+        missing = [c for c in NEEDED if c not in reader.fieldnames]
+                                                 ^^^^^^^^^^^^^^^^^
+      File "csv.py", line 102, in fieldnames
+        self._fieldnames = next(self.reader)
+                           ^^^^^^^^^^^^^^^^^
+      File "<frozen codecs>", line 322, in decode
+    UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb0 in position 209: invalid start byte

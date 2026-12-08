@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.4 · Four transcripts and a tutor · Code Reading and Debugging without Assistance</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_4_transcripts_tutor.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.4</span>
+<h1>Four transcripts and a tutor</h1>
+<p>Addition: an unaided fix first, then four transcripts classified, a hint-only tutor, and a suggested fix verified</p>
+<div class="meta"><span>40 minutes</span><span>Day 2</span><span>Session 4: Assistants afterwards</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Addition to the entry's lab list, for the outcome on assistants. First fix one defect alone. Then judge four assistant debugging transcripts, use a hint-only tutor on the same defect, and verify a fix an assistant suggested before anyone accepts it.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab workspace: <code>uv run lab.py start 2.4</code> writes the codebase with one new defect, <code>BUG_REPORT.md</code> and <code>DEBUG_LOG.md</code>. After your unaided attempt, <code>uv run lab.py next 2.4</code> adds <code>transcripts.md</code>, <code>classify.md</code>, <code>TUTOR.md</code>, <code>t3_suggested_water.py</code>, <code>verify_t3.py</code> and <code>verify.md</code></li>
+    <li>AI policy: <b>off for the first step</b>. From step 3 on, a tutor: the scripted stand-in <code>uv run lab.py tutor</code> (no network, no model), or a hosted chat assistant your trainer allows, given <code>TUTOR.md</code> as its first message. Paste only the course's synthetic code and data</li>
+  </ul>
+
+  <div class="step">
+    <h3>Unaided: the zero humidity <span class="min">10 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd 2.4
+uv run python -m ghreport data/2026-10-14/GH-C.csv</code></pre>
+    <p>No assistant, no tutor. Reproduce, shrink, hypothesise, test, fix, and add a regression check, writing your log entry as you go. Stop at ten minutes even if you have not finished: the log of what you reached is the point. Then open the rest of the lab:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd ..
+uv run lab.py next 2.4</code></pre>
+    <p>It answers only once your entry has a symptom, the command that reproduces it and at least one hypothesis. The transcripts are about the same defect, so they come after your own attempt. Finish the fix and its check later in the lab if you did not reach them.</p>
+  </div>
+
+  <div class="step">
+    <h3>Classify the four transcripts <span class="min">10 min</span></h3>
+    <p>Read <code>transcripts.md</code>. For each, write <code>keeps</code> or <code>erodes</code> in <code>classify.md</code> with one reason that points at what the learner did or did not do. Judge the learner's moves, not the assistant's.</p>
+  </div>
+
+  <div class="step">
+    <h3>The tutor, after your attempt <span class="min">10 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run lab.py tutor</code></pre>
+    <p>Ask about the same defect. Start from your own hypothesis. Try once to ask for the fix, and see what a hint-only tutor does. Note which of your questions helped.</p>
+    <div class="prompt" data-tool="Hosted chat assistant, if allowed">(paste TUTOR.md first) My hypothesis about the zero humidity in GH-C is <span class="ph">your hypothesis</span>. I tested it by <span class="ph">your test</span>. What should I look at next?</div>
+  </div>
+
+  <div class="step">
+    <h3>Verify a suggested fix <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd 2.4
+uv run python verify_t3.py</code></pre>
+    <p>The script tries, on a copy, the fix the assistant suggested in transcript T3. Answer the questions in <code>verify.md</code>, including who is accountable for a figure the growing manager acts on.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check the lab <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd ..
+uv run lab.py check 2.4</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Rewrite T1's first message so that it keeps the thinking with the learner, and say what the learner would have to do first.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which of your own questions to the tutor would you put in the "keeps" column?</li>
+    <li>T3's regression check passed. What did it check, and what should it have checked?</li>
+    <li>What will you do differently the next time an assistant offers you a fix?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>The defect, the reference classification with reasons, and what <code>verify_t3.py</code> shows: <code>labs/solutions/answer_key.md</code>. The outcome's bar is three of four transcripts matching the reference with reasons. The transcripts were written for the course; they are not records of a real person or product. Any hosted assistant used in step 3 must be one your organisation allows, and only the course's public, synthetic material may be pasted into it.</p>
+    <p>The lab tool holds back the transcripts and the tutor until the participant's log entry has a symptom, a reproduction and a hypothesis (<code>lab.py next 2.4</code>), because T1 and T2 name this defect's cause. This is the only session where a tutor is allowed, and only after the unaided attempt. The supervised practical that follows is AI-off, on lab machines with assistants blocked.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_3_step_debug.html" rel="prev">← Previous lab</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Code Reading and Debugging without Assistance<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit dfd8cc1</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T14:14:43Z","version":"2027.1.0","commit":"dfd8cc1"},"course":{"id":"fnd-prg-106","code":"FND-PRG-106","title":"Code Reading and Debugging without Assistance","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-106/","repo":"SDAIAAcademy/fnd-prg-106","home":"../index.html"},"lab":{"id":"2.4","title":"Four transcripts and a tutor","summary":"Addition: an unaided fix first, then four transcripts classified, a hint-only tutor, and a suggested fix verified","minutes":40,"day":2,"unit":"Day 2","session":4,"deck":"../slides/day2.html#lab-2-4","prev":"D2_3_step_debug.html","next":null,"alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

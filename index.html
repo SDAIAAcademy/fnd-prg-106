@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="page" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Reading and Debugging without Assistance · SDAIA Academy</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<meta name="description" content="Read unfamiliar code and predict what it does, then find and fix faults alone with a method, a debugger and a bisected history, and know when an assistant helps or hurts">
+<link rel="icon" href="_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="index.md">
+<link rel="describedby" href="llms.txt">
+<link rel="stylesheet" href="_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo" id="logo"></div><nav><a href="slides/day1.html">Slides</a><a href="practice.html">Practice</a><a href="index.md" type="text/markdown">Markdown</a></nav></div>
+<div class="kicker">Data &amp; AI Foundations Track · SDAIA Academy · FND-PRG-106</div>
+<h1>Code Reading and Debugging without Assistance<span class="sub ar" lang="ar" dir="rtl">قراءة الرموز البرمجية وتصحيح أخطائها دون مساعدة</span></h1>
+<p>Read unfamiliar code and predict what it does, then find and fix faults alone with a method, a debugger and a bisected history, and know when an assistant helps or hurts</p>
+<div class="meta"><span class="track">Data &amp; AI Foundations Track</span><span>2 teaching days</span><span>12 hours</span><span>Level 100</span></div>
+</div>
+</header>
+<main class="wrap">
+<h2>About the course</h2>
+<p>Participants practise reading unfamiliar code and finding faults without help, the skills most at risk when practice is delegated to an assistant. Through predict-the-output drills, hand tracing, Parsons problems and seeded-bug hunts in a small data-processing codebase, they learn a repeatable method: reproduce, isolate, hypothesise, test, fix, and add a regression check.</p>
+<p><b>Who it is for:</b> Beginners. Graduates and career changers heading for analysis, data science, data engineering or AI engineering courses, and computing graduates whose degree did not require testing, version control or reproducible environments.</p>
+<p><b>Format:</b> Workshop: two days of drills and a supervised practical</p>
+<h2>The case study</h2>
+<div class="note info"><b>The greenhouse grower.</b> A private grower (fictional, unnamed) of vegetables under glass, with six greenhouses coded GH-A to GH-F and one sensor logger per house; a small Python codebase turns each logger's 15-minute readings (temperature, humidity, soil moisture and an irrigation water counter) into a daily report. Every lab works on synthetic logger files for one day generated with a fixed seed, with seeded defects, a history with one breaking commit and one file that gives a wrong water total; people appear only as roles.</div>
+<h2>The course</h2>
+<div class="day">
+<div class="day-head c-teal"><div><div class="t">Day 1 · 4 sessions · 4 labs</div><h3>Read before you run</h3></div><a class="btn" href="slides/day1.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Predict the output</b><br>Trace programs of 20 to 60 lines by hand: names, objects, scope and mutation<ul><li>Predict the output of a program before running it, line by line</li><li>Keep a table of names and the objects they point at while tracing</li><li>Spot aliasing, a shared default and a changed argument in printed code</li></ul></td><td><a href="labs/D1_1_paper_tracing.html">Lab 1.1 · Paper tracing rounds</a> <span class="muted">(50 min)</span></td></tr>
+<tr><td>2</td><td><b>Parsons problems and faded examples</b><br>Order given lines into a working function, leave out the distractors, and fill faded examples<ul><li>Arrange given lines into a function that passes its tests</li><li>Say why each distractor line breaks the function</li><li>Explain a worked example aloud, then complete a faded copy of it</li></ul></td><td><a href="labs/D1_2_parsons_pairs.html">Lab 1.2 · Parsons problems in pairs</a> <span class="muted">(50 min)</span></td></tr>
+<tr><td>3</td><td><b>Finding your way in a codebase</b><br>From the command a person types to the line that computes a number, across several files<ul><li>Find the entry point that a command runs in a multi-file package</li><li>Follow a value through the call path with search and reading alone</li><li>Explain what a module does aloud before changing it</li></ul></td><td><a href="labs/D1_3_command_to_line.html">Lab 1.3 · From the command to the line</a> <span class="muted">(50 min)</span></td></tr>
+<tr><td>4</td><td><b>Reproduce, shrink, isolate, fix</b><br>A repeatable method for defects: reproduce, shrink, isolate by halving, hypothesise, test, fix, add a check<ul><li>Reproduce a reported fault with one command and shrink it to a few rows</li><li>Isolate a fault by halving the input and the code, testing one hypothesis at a time</li><li>Fix a defect and add a regression check that failed before the fix</li></ul></td><td><a href="labs/D1_4_seeded_bug_hunt.html">Lab 1.4 · Seeded-bug hunt in a synthetic sensor-data codebase</a> <span class="muted">(50 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-cyan"><div><div class="t">Day 2 · 4 sessions · 4 labs</div><h3>Hunt with method and tools</h3></div><a class="btn" href="slides/day2.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Bisecting history</b><br>When it worked before: halve the commits between a good and a bad version until one is left<ul><li>Write a probe that tells a good commit from a bad one by exit code</li><li>Find the first bad commit with git bisect or by hand over tagged versions</li><li>Read the breaking change and say why the existing checks missed it</li></ul></td><td><a href="labs/D2_1_bisect.html">Lab 2.1 · Find a breaking commit by bisection</a> <span class="muted">(40 min)</span></td></tr>
+<tr><td>2</td><td><b>What a traceback tells you</b><br>Read a traceback from the bottom up, and tell the line where a fault surfaced from the line where it was made<ul><li>Read a traceback from the last line up to the first frame in your own code</li><li>Tell the line where an error surfaced from the line or input that caused it</li><li>Read a chained exception and a failing assertion's message</li></ul></td><td><a href="labs/D2_2_ten_reports.html">Lab 2.2 · Ten error reports</a> <span class="muted">(40 min)</span></td></tr>
+<tr><td>3</td><td><b>Debugger, assertions and logging</b><br>Stop a program where its state goes wrong: breakpoints, conditions, stepping, assertions and targeted logs<ul><li>Run a program under a step debugger, set breakpoints and print state</li><li>Use a conditional breakpoint to stop at the one iteration that matters</li><li>Choose between an assertion, a targeted log line and a breakpoint</li></ul></td><td><a href="labs/D2_3_step_debug.html">Lab 2.3 · Step-debug a wrong total</a> <span class="muted">(40 min)</span></td></tr>
+<tr><td>4</td><td><b>Assistants afterwards</b><br>What the evidence says about delegating practice, how to use an assistant without losing the skill, and verifying a fix<ul><li>Summarise what two trials found about skill when practice is delegated</li><li>Classify assistant use that keeps debugging skill and use that erodes it</li><li>Verify a suggested fix with checks before accepting it, and own the result</li></ul></td><td><a href="labs/D2_4_transcripts_tutor.html">Lab 2.4 · Four transcripts and a tutor</a> <span class="muted">(40 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-navy"><div><div class="t">Practical</div><h3>Supervised practical</h3></div><a class="btn" href="slides/practical.html">Open the slides</a></div>
+<div class="scroll"><table><tr><td>Trace three programs, then find and fix two seeded defects, with assistants blocked</td></tr></table></div>
+</div>
+<h2>Outcomes</h2>
+<p>By the end of the course, participants can:</p>
+<div class="day"><div class="scroll"><table>
+<tr><th></th><th>Outcomes</th><th>Level</th><th>Evidence</th></tr>
+<tr><td><b>LO1</b></td><td>Read unfamiliar code and state its output, including the effects of aliasing, scope and mutation, given printed programs of 20 to 60 lines</td><td>Awareness</td><td>a supervised drill with at least 80% correct</td></tr>
+<tr><td><b>LO2</b></td><td>Explain what a traceback or failing assertion reveals about where and what a fault is, given ten error reports from a cleaning script</td><td>Awareness</td><td>the faulty line and cause named for seven of ten</td></tr>
+<tr><td><b>LO3</b></td><td>Apply the reproduce, isolate, hypothesise, test and fix method to locate defects, keeping a log, given a codebase with seeded defects and no assistant</td><td>Applied</td><td>a log of hypotheses and tests, with a fix and regression check per defect</td></tr>
+<tr><td><b>LO4</b></td><td>Use a step debugger, breakpoints and targeted logging to inspect program state, given a program that gives a wrong total on one input file</td><td>Applied</td><td>a recorded session showing the breakpoint that exposed the fault</td></tr>
+<tr><td><b>LO5</b></td><td>Distinguish assistant use that keeps debugging skill, such as asking for explanations, from use that erodes it, given four assistant debugging transcripts</td><td>Awareness</td><td>each transcript classified with reasons, matching the reference on three of four</td></tr>
+</table></div></div>
+<h2>Tools</h2>
+<div class="grid">
+<div class="card c-teal"><h3>Step debugger</h3><p>pdb · the debugger in VS Code or Thonny</p></div>
+<div class="card c-cyan"><h3>Tracing and drill aids</h3><p>Python Tutor · Runestone Academy exercises</p></div>
+<div class="card c-coral"><h3>History bisection</h3><p>git bisect · manual search over tagged versions</p></div>
+</div>
+<h2>Before you start</h2>
+<h3>Prerequisites</h3>
+<ul><li>FND-PRG-101 Python Programming for Data and AI</li><li>Runs terminal commands; Git commands are supplied</li></ul>
+<div class="note tip">The labs are pages in your browser, linked from the table above and from the slides.</div>
+<h2>Sources</h2>
+<h3>Evidence on delegating practice</h3>
+<ul><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/">Bastani and others (2025), Generative AI without guardrails can harm learning: evidence from high school mathematics, PNAS 122(26)</a></li><li><a href="https://arxiv.org/abs/2601.20245">Shen and Tamkin (2026), How AI Impacts Skill Formation (arXiv 2601.20245)</a></li><li><a href="https://www.anthropic.com/research/AI-assistance-coding-skills">How AI assistance impacts the formation of coding skills (research post on the same trial)</a></li></ul>
+<h3>Python: debugger, tracebacks, assertions and logging</h3>
+<ul><li><a href="https://docs.python.org/3/library/pdb.html">pdb: the Python debugger</a></li><li><a href="https://docs.python.org/3/library/functions.html#breakpoint">breakpoint() built-in function</a></li><li><a href="https://docs.python.org/3/library/traceback.html">traceback: print or retrieve a stack traceback</a></li><li><a href="https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement">The assert statement</a></li><li><a href="https://docs.python.org/3/library/logging.html">logging: logging facility for Python</a></li><li><a href="https://docs.python.org/3/tutorial/controlflow.html#default-argument-values">Default argument values (the tutorial's warning on mutable defaults)</a></li></ul>
+<h3>Tools</h3>
+<ul><li><a href="https://git-scm.com/docs/git-bisect">git bisect documentation</a></li><li><a href="https://code.visualstudio.com/docs/python/debugging">Debugging Python in VS Code</a></li><li><a href="https://thonny.org/">Thonny</a></li><li><a href="https://pythontutor.com/">Python Tutor</a></li></ul>
+<h2>Files and links</h2>
+<div class="files">
+<a href="practice.html"><b>practice.html</b><span>Practice questions with feedback</span></a>
+<a href="index.md"><b>index.md</b><span>This page as Markdown, for an AI assistant</span></a>
+<a href="llms.txt"><b>llms.txt</b><span>The course for AI assistants (llms.txt)</span></a>
+<a href="https://github.com/SDAIAAcademy/fnd-prg-106"><b>SDAIAAcademy/fnd-prg-106</b><span>The course repository</span></a>
+</div>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Code Reading and Debugging without Assistance<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit dfd8cc1</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T14:14:43Z","version":"2027.1.0","commit":"dfd8cc1"},"course":{"id":"fnd-prg-106","code":"FND-PRG-106","title":"Code Reading and Debugging without Assistance","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-106/","repo":"SDAIAAcademy/fnd-prg-106","home":"index.html"},"ai":{"context":{"course":"context/course.md","courseJs":"context/course.js","day":null,"llms":"llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="_engine/academy.js"></script>
+</body>
+</html>

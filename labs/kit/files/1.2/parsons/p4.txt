@@ -1,0 +1,19 @@
+# Parsons 4: the mean of the known values; None when no value is known
+# 0.0 is a real reading, not a missing one.
+# Put the lines you need in order, as letters, in p4.order. Two lines are distractors.
+A:     if count == 0:
+B:     return total / count
+C:         return None
+D:         if v is not None:
+E:     total, count = 0.0, 0
+F: def mean_known(values):
+G:             count += 1
+H:     for v in values:
+I:             total += v
+J:         if v:
+K:     return total / len(values)
+TESTS
+assert mean_known([1.0, None, 3.0]) == 2.0
+assert mean_known([None, None]) is None
+assert mean_known([0.0, 4.0]) == 2.0
+assert mean_known([]) is None

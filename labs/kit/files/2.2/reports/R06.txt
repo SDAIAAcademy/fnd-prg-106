@@ -1,0 +1,29 @@
+Report R06
+
+Command, run in the analyst's folder:
+
+    python clean_export.py export/GH-F_2026-10-14.csv clean/GH-F_2026-10-14.csv
+
+First lines of export/GH-F_2026-10-14.csv (a byte that is not UTF-8 is shown as \x..):
+
+    time,house,logger,temp_c,rh_pct,moisture_pct,water_count
+    2026-10-14T00:00:00+03:00,GH-F,LG-F,,82.6,39.7,5126
+    2026-10-14T00:15:00+03:00,GH-F,LG-F,,81.0,39.5,5126
+    2026-10-14T00:30:00+03:00,GH-F,LG-F,,84.0,39.1,5126
+    2026-10-14T00:45:00+03:00,GH-F,LG-F,,84.2,38.9,5127
+
+What the terminal showed:
+
+    Traceback (most recent call last):
+      File "clean_export.py", line 67, in <module>
+        main(sys.argv)
+      File "clean_export.py", line 58, in main
+        summary = summarise(rows)
+                  ^^^^^^^^^^^^^^^
+      File "clean_export.py", line 42, in summarise
+        return {"rows": len(rows), "litres": water, "mean_temp": round(mean_temp(rows), 2)}
+                                                                       ^^^^^^^^^^^^^^^
+      File "clean_export.py", line 37, in mean_temp
+        return sum(temps) / len(temps)
+               ~~~~~~~~~~~^~~~~~~~~~~~
+    ZeroDivisionError: division by zero
